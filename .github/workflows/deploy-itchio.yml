@@ -1,0 +1,62 @@
+name: Deploy to itch.io
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "mi-primer-juego/**"
+      - ".github/workflows/deploy-itchio.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install Butler
+        shell: bash
+        run: |
+          set -euo pipefail
+          install_dir="$RUNNER_TEMP/butler"
+          archive="$RUNNER_TEMP/butler.zip"
+          mkdir -p "$install_dir"
+          curl --fail --location --silent --show-error \
+            "https://broth.itch.zone/butler/linux-amd64/LATEST/archive/default" \
+            --output "$archive"
+          unzip -q "$archive" -d "$install_dir"
+          chmod +x "$install_dir/butler"
+          echo "$install_dir" >> "$GITHUB_PATH"
+
+      - name: Assemble HTML5 build
+        shell: bash
+        run: |
+          set -euo pipefail
+          build="$RUNNER_TEMP/itch-build"
+          mkdir -p "$build/js" "$build/audio"
+          cp "mi-primer-juego/index.html" "$build/index.html"
+          cp -R "mi-primer-juego/js/." "$build/js/"
+          cp "mi-primer-juego/audio/chulla-quiteno-letra_hzqT8Idu.mp3" "$build/audio/"
+          cp "mi-primer-juego/audio/jilguerito_AVMUmdQx.mp3" "$build/audio/"
+
+      - name: Publish HTML5 build
+        shell: bash
+        env:
+          BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
+          ITCH_TARGET: ${{ vars.ITCH_TARGET }}
+        run: |
+          set -euo pipefail
+          if [[ -z "$BUTLER_API_KEY" ]]; then
+            echo "::error::Add the BUTLER_API_KEY repository secret."
+            exit 1
+          fi
+          if [[ -z "$ITCH_TARGET" ]]; then
+            echo "::error::Add the ITCH_TARGET repository variable (user/project)."
+            exit 1
+          fi
+          butler push "$RUNNER_TEMP/itch-build" "$ITCH_TARGET:html5"

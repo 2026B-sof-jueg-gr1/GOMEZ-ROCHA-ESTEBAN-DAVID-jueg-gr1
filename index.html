@@ -2,110 +2,272 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#050812" />
-  <title>El Último Chulla · El Resplandor de Quito</title>
-  <style>
-    :root { color-scheme: dark; }
-    * { box-sizing: border-box; }
-    html, body {
-      margin: 0; padding: 0; height: 100%;
-      background: radial-gradient(120% 90% at 50% 0%, #101a36 0%, #060a18 55%, #02030a 100%);
-      overflow: hidden;
-      font-family: "Segoe UI", "Trebuchet MS", sans-serif;
-      -webkit-tap-highlight-color: transparent;
-      user-select: none;
-    }
-    #wrap {
-      position: fixed; inset: 0; z-index: 1;
-      display: flex; align-items: center; justify-content: center;
-    }
-    #game { line-height: 0; }
-    #game canvas { display: block; touch-action: none; }
-
-    /* halo suave detrás del marco del juego */
-    #frame-glow {
-      position: fixed; inset: 0; pointer-events: none;
-      box-shadow: inset 0 0 90px 10px rgba(2, 3, 10, 0.55);
-      z-index: 2;
-    }
-
-    /* pantalla de carga mientras Phaser arranca */
-    #boot {
-      position: fixed; inset: 0; display: flex; flex-direction: column;
-      align-items: center; justify-content: center; gap: 18px;
-      background: #050812; color: #ffe7b0; z-index: 50;
-      transition: opacity .5s ease;
-    }
-    #boot .mark {
-      width: 54px; height: 54px; position: relative; opacity: .95;
-      animation: pulse 1.8s ease-in-out infinite;
-    }
-    #boot .mark::before, #boot .mark::after {
-      content: ""; position: absolute; background: #f2b33d;
-    }
-    #boot .mark::before { left: calc(50% - 9px); top: 0; width: 18px; height: 100%; }
-    #boot .mark::after { top: calc(50% - 9px); left: 0; width: 100%; height: 18px; }
-    #boot h1 {
-      font-size: 15px; letter-spacing: .32em; font-weight: 700; margin: 0;
-      text-transform: uppercase;
-    }
-    #boot p { margin: 0; font-size: 11px; color: #6f83a5; letter-spacing: .12em; }
-    @keyframes pulse { 0%,100% { opacity: .45; transform: scale(.94); } 50% { opacity: 1; transform: scale(1); } }
-    #boot.hide { opacity: 0; pointer-events: none; }
-  </style>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#070b18" />
+  <meta name="description" content="Conoce la historia de El Último Chulla, una aventura de ritmo inspirada en los apagones de Quito." />
+  <title>El Último Chulla — Quito vuelve a brillar</title>
+  <link rel="stylesheet" href="presentacion.css" />
 </head>
 <body>
-  <!-- paisaje de las barras laterales (js/paisaje.js) -->
-  <div id="paisaje"></div>
-  <div id="wrap"><div id="game"></div></div>
-  <div id="frame-glow"></div>
+  <header class="site-header">
+    <a class="brand" href="#inicio" aria-label="El Último Chulla, inicio">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <span>EL ÚLTIMO <b>CHULLA</b></span>
+    </a>
 
-  <div id="boot">
-    <div class="mark"></div>
-    <h1>El Último Chulla</h1>
-    <p>Cargando el resplandor de Quito…</p>
-  </div>
+    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
+      <span class="sr-only">Abrir menú</span>
+      <span></span><span></span>
+    </button>
 
-  <script src="https://cdn.jsdelivr.net/npm/phaser@3.80.1/dist/phaser.min.js"></script>
+    <nav class="site-nav" id="site-nav" aria-label="Navegación principal">
+      <a href="#historia">Historia</a>
+      <a href="#recorrido">El recorrido</a>
+      <a href="#como-jugar">Cómo se juega</a>
+      <a href="#creditos">Créditos</a>
+      <a class="nav-play" href="mi-primer-juego/index.html">▶ <span>Jugar</span></a>
+    </nav>
+  </header>
 
-  <!-- núcleo -->
-  <script src="js/audio.js"></script>
-  <script src="js/progreso.js"></script>
-  <script src="js/arte.js"></script>
-  <script src="js/paisaje.js"></script>
-  <script src="js/heroe.js"></script>
+  <main>
+    <section class="hero" id="inicio" aria-labelledby="hero-title">
+      <div class="hero-grain" aria-hidden="true"></div>
+      <div class="hero-inner page-width">
+        <div class="hero-copy">
+          <p class="eyebrow"><span></span> UNA AVENTURA DE RITMO NACIDA EN QUITO</p>
+          <h1 id="hero-title">Cuando la ciudad se apaga, <em>el ritmo la despierta.</em></h1>
+          <p class="hero-lede">
+            En una Quito cubierta por la oscuridad, el último Chulla sigue el compás
+            para recuperar la luz de sus calles.
+          </p>
+          <div class="hero-actions">
+            <a class="button button-primary" href="mi-primer-juego/index.html"><span aria-hidden="true">▶</span> Jugar ahora</a>
+            <a class="button button-quiet" href="#historia">Descubre la historia <span aria-hidden="true">↓</span></a>
+          </div>
+          <p class="hero-note">Una historia de memoria, música y luz. Hecha con cariño por y para Quito.</p>
+        </div>
 
-  <!-- partituras medidas del audio real -->
-  <script src="js/niveles.js"></script>
+        <div class="hero-art" aria-hidden="true">
+          <div class="art-aura"></div>
+          <svg viewBox="0 0 760 520" role="presentation">
+            <defs>
+              <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#111633" />
+                <stop offset=".62" stop-color="#172c52" />
+                <stop offset="1" stop-color="#17404b" />
+              </linearGradient>
+              <radialGradient id="moonlight">
+                <stop offset="0" stop-color="#ffe2a0" stop-opacity=".85" />
+                <stop offset="1" stop-color="#f2b33d" stop-opacity="0" />
+              </radialGradient>
+              <linearGradient id="citylight" x1="0" y1="0" x2="0" y2="1">
+                <stop stop-color="#f8d78c" stop-opacity=".88" />
+                <stop offset="1" stop-color="#f2b33d" stop-opacity=".1" />
+              </linearGradient>
+            </defs>
+            <ellipse cx="432" cy="275" rx="290" ry="210" fill="url(#moonlight)" opacity=".34" />
+            <circle cx="485" cy="113" r="37" fill="#ffe5ae" opacity=".8" />
+            <g fill="#e9d8b0" opacity=".8">
+              <circle cx="121" cy="92" r="2" /><circle cx="196" cy="154" r="2" />
+              <circle cx="302" cy="72" r="2.5" /><circle cx="612" cy="188" r="2" />
+              <circle cx="572" cy="76" r="1.8" /><circle cx="82" cy="210" r="1.7" />
+              <circle cx="367" cy="131" r="1.7" /><circle cx="678" cy="133" r="2" />
+            </g>
+            <path d="M0 347 112 260l73 50 106-128 113 130 72-66 109 88 78-49 97 82v153H0Z" fill="#182743" />
+            <path d="m0 386 123-58 95 39 106-69 119 83 92-41 111 53 114-35v162H0Z" fill="#101d32" />
+            <path d="M0 407c106-19 172-5 245 14 107 29 199-11 288-23 87-12 159 3 227 24v98H0Z" fill="#08111f" />
+            <g fill="#09121f" stroke="#23334a" stroke-width="2">
+              <path d="M44 342h73v117H44zM128 324h89v135h-89zM224 345h65v114h-65z" />
+              <path d="M292 306h87v153h-87zM386 331h62v128h-62zM457 318h95v141h-95z" />
+              <path d="M558 345h74v114h-74zM640 326h83v133h-83z" />
+              <path d="M304 306v-18l31-25 31 25v18M473 318v-17l31-24 31 24v17" />
+            </g>
+            <g fill="url(#citylight)">
+              <path d="M60 361h8v13h-8zm24 0h8v13h-8zm57-14h8v13h-8zm26 0h8v13h-8zm-83 35h8v13h-8zm67 2h8v13h-8z" />
+              <path d="M241 362h8v13h-8zm22 24h8v13h-8zm50-44h8v13h-8zm30 0h8v13h-8zm-24 34h8v13h-8z" />
+              <path d="M402 352h8v13h-8zm25 23h8v13h-8zm56-35h8v13h-8zm28 0h8v13h-8zm-55 45h8v13h-8z" />
+              <path d="M575 363h8v13h-8zm27 23h8v13h-8zm58-42h8v13h-8zm26 0h8v13h-8zm-45 44h8v13h-8z" />
+            </g>
+            <path d="M0 459h760v61H0z" fill="#070d18" />
+            <path d="M0 474c128-10 211 11 333 1 152-12 267-9 427 4" fill="none" stroke="#f2b33d" stroke-opacity=".23" stroke-width="2" />
+          </svg>
+          <div class="art-caption"><span class="caption-dot"></span> CENTRO HISTÓRICO · QUITO</div>
+        </div>
+      </div>
+      <a class="scroll-cue" href="#historia"><span></span> DESLIZA PARA CONOCER LA HISTORIA</a>
+    </section>
 
-  <!-- golpes de batería medidos en los stems de drums + sensibilidad -->
-  <script src="js/drums.js"></script>
-  <script src="js/bateria.js"></script>
+    <section class="story-section section page-width" id="historia" aria-labelledby="story-title">
+      <div class="story-intro">
+        <p class="eyebrow">01 / LA HISTORIA</p>
+        <h2 id="story-title">Una ciudad en silencio.<br /><em>Un pulso que no se rinde.</em></h2>
+      </div>
+      <div class="story-copy">
+        <p>
+          Cuando los apagones cubren Quito, las calles familiares quedan a oscuras.
+          Las ventanas se apagan, el Centro Histórico guarda silencio y el horizonte
+          parece más lejano.
+        </p>
+        <p>
+          Entonces despierta el último Chulla, guardián de la memoria y del compás
+          de la ciudad. Con su tambor y las canciones que aún viven en Quito, emprende
+          un viaje para reunir dos fragmentos de luz.
+        </p>
+        <p>
+          Desde la Plaza Grande hasta los Andes, cada nota acertada enciende una
+          ventana, un farol, un recuerdo. La luz vuelve poco a poco: golpe tras golpe,
+          entre todos.
+        </p>
+        <div class="story-quote">
+          <span aria-hidden="true">“</span>
+          <p>Mientras alguien recuerde la canción, Quito no estará completamente a oscuras.</p>
+        </div>
+      </div>
+    </section>
 
-  <!-- escenas -->
-  <script src="js/escenas.js"></script>
-  <script src="js/juego.js"></script>
+    <section class="journey-section section" id="recorrido" aria-labelledby="journey-title">
+      <div class="page-width">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">02 / EL RECORRIDO</p>
+            <h2 id="journey-title">Dos paisajes.<br /><em>Una misma esperanza.</em></h2>
+          </div>
+          <p>Avanza al ritmo de la música y devuelve el brillo a cada rincón del viaje.</p>
+        </div>
 
-  <!-- arranque -->
-  <script src="js/main.js"></script>
+        <div class="level-grid">
+          <article class="level-card level-plaza">
+            <div class="level-art">
+              <span class="level-number">MISIÓN 01</span>
+              <svg viewBox="0 0 560 220" aria-hidden="true">
+                <path d="M0 167 78 136l61 20 73-58 61 43 63-24 77 48 78-31 69 20v66H0Z" fill="#172743" />
+                <path d="M0 186h560v34H0z" fill="#0b1422" />
+                <g fill="#0b1422" stroke="#30405a" stroke-width="2">
+                  <path d="M24 111h89v75H24zM124 92h96v94h-96zM232 116h77v70h-77zM323 95h106v91H323zM443 112h93v74h-93z" />
+                  <path d="M136 92V76l36-23 36 23v16M336 95V78l40-25 40 25v17" />
+                </g>
+                <g fill="#f2b33d" opacity=".8">
+                  <path d="M42 129h8v13h-8zm25 0h8v13h-8zm73-19h8v13h-8zm27 0h8v13h-8zm-34 40h8v13h-8zm123-20h8v13h-8zm106-22h8v13h-8zm28 0h8v13h-8zm-57 43h8v13h-8zm117-30h8v13h-8zm25 0h8v13h-8z" />
+                </g>
+                <circle cx="376" cy="47" r="20" fill="#ffe2a0" opacity=".86" />
+              </svg>
+            </div>
+            <div class="level-copy">
+              <p class="level-kicker">EL CHULLA QUITEÑO</p>
+              <h3>La Plaza Grande</h3>
+              <p>El primer compás despierta las ventanas, los faroles y las cúpulas del Centro Histórico.</p>
+              <span class="level-tag"><span></span> PRIMER FRAGMENTO DE LUZ</span>
+            </div>
+          </article>
+
+          <article class="level-card level-andes">
+            <div class="level-art">
+              <span class="level-number">MISIÓN 02</span>
+              <svg viewBox="0 0 560 220" aria-hidden="true">
+                <circle cx="420" cy="55" r="27" fill="#c6e8ed" opacity=".75" />
+                <path d="m0 183 97-96 61 51 115-115 91 103 83-65 113 104v55H0Z" fill="#27315a" />
+                <path d="m195 98 78-75 63 72-40-18-27 21-26-16-30 23z" fill="#b7c8d8" opacity=".77" />
+                <path d="M0 184c104-27 163-4 239 12 96 20 196-5 321-17v41H0Z" fill="#0b1725" />
+                <path d="M0 199h560v21H0z" fill="#09111e" />
+                <g fill="#f2b33d" opacity=".77">
+                  <circle cx="43" cy="172" r="3" /><circle cx="76" cy="161" r="2.5" />
+                  <circle cx="122" cy="181" r="3" /><circle cx="184" cy="169" r="2.4" />
+                  <circle cx="378" cy="177" r="3" /><circle cx="442" cy="165" r="2.3" />
+                  <circle cx="501" cy="182" r="3" />
+                </g>
+                <path d="M286 146v-39m-9 15h18m-14-15 5-11 5 11" fill="none" stroke="#d7dfee" stroke-width="3" stroke-linecap="round" />
+              </svg>
+            </div>
+            <div class="level-copy">
+              <p class="level-kicker">JILGUERITO · YARINA</p>
+              <h3>Quito Andino</h3>
+              <p>La melodía sube hacia el Panecillo y las montañas. Completa la primera misión para abrir este camino.</p>
+              <span class="level-tag level-tag-blue"><span></span> SEGUNDO FRAGMENTO DE LUZ</span>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="play-section section page-width" id="como-jugar" aria-labelledby="play-title">
+      <div class="play-heading">
+        <p class="eyebrow">03 / CÓMO SE JUEGA</p>
+        <h2 id="play-title">Escucha el compás.<br /><em>Haz que vuelva la luz.</em></h2>
+        <p>Las notas bajan por cuatro carriles. Pulsa cuando lleguen a la línea y sigue la canción.</p>
+      </div>
+      <div class="steps">
+        <article class="step">
+          <span class="step-index">01</span>
+          <div class="step-icon" aria-hidden="true">♫</div>
+          <h3>Escucha</h3>
+          <p>Entra al juego y toca la pantalla para activar el sonido.</p>
+        </article>
+        <article class="step">
+          <span class="step-index">02</span>
+          <div class="step-icon lanes-icon" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+          <h3>Sigue las notas</h3>
+          <p>En computadora usa <b>D · F · J · K</b>. En celular, toca el carril correspondiente.</p>
+        </article>
+        <article class="step">
+          <span class="step-index">03</span>
+          <div class="step-icon" aria-hidden="true">✦</div>
+          <h3>Enciende Quito</h3>
+          <p>Acertar al ritmo suma luz y te acerca al siguiente fragmento.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="final-cta" aria-labelledby="final-title">
+      <div class="cta-orb" aria-hidden="true"></div>
+      <div class="page-width cta-content">
+        <p class="eyebrow">LA CIUDAD TE ESTÁ ESPERANDO</p>
+        <h2 id="final-title">Un toque puede encender<br /><em>una ciudad entera.</em></h2>
+        <a class="button button-primary button-large" href="mi-primer-juego/index.html"><span aria-hidden="true">▶</span> Jugar a El Último Chulla</a>
+        <a class="itch-link" href="https://guayna1508.itch.io/el-ultimo-chulla" target="_blank" rel="noopener noreferrer">También disponible en itch.io ↗</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer page-width" id="creditos">
+    <div class="footer-brand">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <span>EL ÚLTIMO <b>CHULLA</b></span>
+    </div>
+    <p>Una ficción inspirada en los apagones que ha vivido Quito; no es un relato documental.</p>
+    <div class="credits">
+      <span>“El Chulla Quiteño” · dominio popular ecuatoriano</span>
+      <span>“Jilguerito” · Yarina</span>
+    </div>
+    <small>Hecho con cariño por y para Quito.</small>
+  </footer>
 
   <script>
-    // oculta la pantalla de carga cuando la primera escena esté lista
-    window.addEventListener('load', function () {
-      var tries = 0;
-      var iv = setInterval(function () {
-        tries++;
-        var g = window.game;
-        var ready = g && g.isBooted && g.scene && g.scene.getScenes(true).length > 0;
-        if (ready || tries > 60) {
-          clearInterval(iv);
-          var b = document.getElementById('boot');
-          b.classList.add('hide');
-          setTimeout(function () { b.remove(); }, 600);
-        }
-      }, 120);
-    });
+    (function () {
+      const button = document.querySelector('.menu-toggle');
+      const nav = document.getElementById('site-nav');
+      if (!button || !nav) return;
+
+      function closeMenu() {
+        button.setAttribute('aria-expanded', 'false');
+        button.querySelector('.sr-only').textContent = 'Abrir menú';
+        nav.classList.remove('is-open');
+      }
+
+      button.addEventListener('click', function () {
+        const isOpen = button.getAttribute('aria-expanded') === 'true';
+        button.setAttribute('aria-expanded', String(!isOpen));
+        button.querySelector('.sr-only').textContent = isOpen ? 'Abrir menú' : 'Cerrar menú';
+        nav.classList.toggle('is-open', !isOpen);
+      });
+
+      nav.addEventListener('click', function (event) {
+        if (event.target.closest('a')) closeMenu();
+      });
+
+      document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape') closeMenu();
+      });
+    })();
   </script>
 </body>
 </html>
