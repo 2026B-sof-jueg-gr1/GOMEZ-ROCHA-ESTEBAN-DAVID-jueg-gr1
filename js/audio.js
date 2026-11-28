@@ -220,6 +220,91 @@
       n.start(t);
     },
 
+    /**
+     * Golpe de batería sintetizado según el tipo medido en el stem de drums.
+     * tipo: 0 bombo | 1 caja | 2 hat   fuerza: 0..1   quality: perfect|good|ok
+     * Se mezcla bajo, como refuerzo táctil del golpe que ya suena en la pista.
+     */
+    drum(tipo, fuerza, quality) {
+      const ctx = this.init();
+      if (!ctx) return;
+      const t = ctx.currentTime + 0.001;
+      const q = quality === 'perfect' ? 1 : quality === 'good' ? 0.8 : 0.6;
+      const v = (0.10 + 0.30 * Math.min(1, fuerza || 0.5)) * q;
+      if (tipo === 0) {                       // bombo: seno con caída de tono
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = 'sine';
+        o.frequency.setValueAtTime(150, t);
+        o.frequency.exponentialRampToValueAtTime(46, t + 0.11);
+        this._env(g, t, 0.003, 0.2, v * 1.5);
+        o.connect(g); g.connect(this.sfxGain);
+        o.start(t); o.stop(t + 0.3);
+      } else if (tipo === 1) {                // caja: ruido filtrado + cuerpo
+        const n = ctx.createBufferSource();
+        n.buffer = this._noise(ctx, 0.2);
+        const bp = ctx.createBiquadFilter();
+        bp.type = 'bandpass'; bp.frequency.value = 1900; bp.Q.value = 0.7;
+        const ng = ctx.createGain();
+        this._env(ng, t, 0.002, 0.13, v);
+        n.connect(bp); bp.connect(ng); ng.connect(this.sfxGain);
+        n.start(t);
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = 'triangle';
+        o.frequency.setValueAtTime(210, t);
+        o.frequency.exponentialRampToValueAtTime(120, t + 0.08);
+        this._env(g, t, 0.002, 0.09, v * 0.6);
+        o.connect(g); g.connect(this.sfxGain);
+        o.start(t); o.stop(t + 0.15);
+      } else {                                // hat: chasquido agudo corto
+        const n = ctx.createBufferSource();
+        n.buffer = this._noise(ctx, 0.08);
+        const hp = ctx.createBiquadFilter();
+        hp.type = 'highpass'; hp.frequency.value = 7500;
+        const ng = ctx.createGain();
+        this._env(ng, t, 0.001, 0.045, v * 0.55);
+        n.connect(hp); hp.connect(ng); ng.connect(this.sfxGain);
+        n.start(t);
+      }
+    },
+
+    /**
+     * Tambor al presionar una tecla. Un tambor por carril, de grave a agudo.
+     * vel: 0..1 (más fuerte en aciertos precisos y en golpes de batería marcados).
+     */
+    tambor(col, vel) {
+      const ctx = this.init();
+      if (!ctx) return;
+      const t = ctx.currentTime + 0.001;
+      const v = Math.max(0.15, Math.min(1, vel == null ? 0.8 : vel));
+      const c = Math.max(0, Math.min(3, col | 0));
+      const f = [92, 128, 176, 236][c];
+      // membrana: tono que cae rápido hacia la nota del tambor
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = 'sine';
+      o.frequency.setValueAtTime(f * 1.9, t);
+      o.frequency.exponentialRampToValueAtTime(f, t + 0.07);
+      this._env(g, t, 0.002, 0.3 - c * 0.03, 0.62 * v);
+      o.connect(g); g.connect(this.sfxGain);
+      o.start(t); o.stop(t + 0.45);
+      // parcial de la membrana: da el carácter de piel
+      const o2 = ctx.createOscillator(), g2 = ctx.createGain();
+      o2.type = 'triangle';
+      o2.frequency.setValueAtTime(f * 2.4, t);
+      o2.frequency.exponentialRampToValueAtTime(f * 1.6, t + 0.08);
+      this._env(g2, t, 0.002, 0.12, 0.2 * v);
+      o2.connect(g2); g2.connect(this.sfxGain);
+      o2.start(t); o2.stop(t + 0.25);
+      // golpe seco de la baqueta
+      const n = ctx.createBufferSource();
+      n.buffer = this._noise(ctx, 0.05);
+      const bp = ctx.createBiquadFilter();
+      bp.type = 'bandpass'; bp.frequency.value = 2600; bp.Q.value = 0.9;
+      const ng = ctx.createGain();
+      this._env(ng, t, 0.001, 0.035, 0.24 * v);
+      n.connect(bp); bp.connect(ng); ng.connect(this.sfxGain);
+      n.start(t);
+    },
+
     miss() {
       const ctx = this.init();
       if (!ctx) return;

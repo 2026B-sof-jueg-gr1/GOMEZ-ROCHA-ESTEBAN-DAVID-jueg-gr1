@@ -27,10 +27,9 @@
   const NOTE_H = 22;
   const HOLD_W = COL_W * 0.42;
 
-  const WIN_PERFECT = 0.055;
-  const WIN_GOOD = 0.11;
-  const WIN_OK = 0.175;
-  const WIN_MISS = 0.192;       // fuera de esto, la tecla no engancha ninguna nota
+  // Ventanas de precisión: ahora son por nota y salen de js/bateria.js
+  // (según el golpe de batería al que está anclada cada nota).
+  const WIN_MAX = 0.23;         // tope: fuera de esto ninguna tecla engancha una nota
 
   const KEYMAP = { D: 0, F: 1, J: 2, K: 3 };
   const LANE_COLORS = [0xff6b8a, 0xf2b33d, 0x46e6ff, 0x9b7bff];
@@ -89,6 +88,7 @@
       this.fx = [];
       this._press = [0, 0, 0, 0];
       this._holdActive = [null, null, null, null];
+      this._dIdx = 0;               // siguiente golpe de batería por reaccionar
     }
 
     /* ------------------------------------------------------------------ */
@@ -124,6 +124,12 @@
         glow: null,
         held: false
       }));
+
+      // sensibilidad basada en los drums del nivel: cada nota se ancla al golpe
+      // de batería real más cercano y recibe su propia ventana de precisión
+      this.drumHits = window.Bateria.hits(this.levelId);
+      window.Bateria.anclar(this.notes, this.drumHits);
+      this.notes.forEach(n => { n.win = window.Bateria.ventanas(n.drum); });
 
       // contadores
       this.totalNotes = this.notes.length;
@@ -380,7 +386,7 @@
       const kb = this.input.keyboard;
       kb.on('keydown', e => {
         const col = KEYMAP[e.key.toUpperCase()];
-        if (col !== undefined && !e.repeat) this.press(col);
+        if (col !== undefined && !e.repeat) this.press(col, e);
       });
       kb.on('keyup', e => {
         const col = KEYMAP[e.key.toUpperCase()];
@@ -390,7 +396,7 @@
       for (let c = 0; c < COLS; c++) {
         const z = this.add.zone(c * COL_W, 60, COL_W, HIT_Y + 44 - 60)
           .setOrigin(0).setInteractive({ useHandCursor: true }).setDepth(6.8);
-        z.on('pointerdown', () => this.press(c));
+        z.on('pointerdown', p => this.press(c, p && p.event));
         z.on('pointerup', () => this.release(c));
         z.on('pointerout', () => this.release(c));
       }
@@ -471,20 +477,45 @@
     }
 
     /* ---------------------------- entrada ----------------------------- */
-    press(col) {
+    /**
+     * Instante de la pulsación en el reloj de la canción. Se usa la hora real
+     * del evento (timeStamp) en vez del último frame: así una tecla pulsada
+     * entre dos frames no pierde hasta ~16 ms de precisión.
+     */
+    pressTime(ev) {
+      let t = window.AudioSys.time();
+      if (t == null || t < this.songTime - 0.25) t = this.songTime;
+      const ts = ev && ev.timeStamp;
+      if (ts) {
+        const lag = (performance.now() - ts) / 1000;
+        if (lag > 0 && lag < 0.06) t -= lag;   // valores raros se ignoran
+      }
+      return t;
+    }
+
+    press(col, ev) {
       if (!this.started || this.paused || this.finished) return;
       this._press[col] = 1;
       this.drawPad(col, 1);
       this.heroe.look(col);
       window.AudioSys.unlock();
 
-      const best = this.findNote(col);
+      const tp = this.pressTime(ev);
+      const best = this.findNote(col, tp);
+
+      // cada tecla suena y se ve como un baquetazo, acierte o no
+      const q0 = best ? this.judge(tp - best.t, best.win) : null;
+      let vel = q0 === 'perfect' ? 1 : q0 === 'good' ? 0.85 : q0 === 'ok' ? 0.7 : 0.55;
+      if (best && best.drum) vel *= 0.75 + 0.25 * best.drum.s;   // acento de batería = golpe más fuerte
+      window.AudioSys.tambor(col, vel);
+      this.heroe.tocar(col, vel);
+
       if (!best) {
         // tecla al aire: golpe fantasma muy discreto
         this.ghost(col);
         return;
       }
-      this.hitNote(best, col);
+      this.hitNote(best, col, tp);
     }
 
     release(col) {
@@ -505,34 +536,35 @@
     }
 
     /** Nota más cercana del carril dentro de la ventana. */
-    findNote(col) {
-      let best = null, bd = WIN_MISS;
+    findNote(col, tp) {
+      let best = null, bd = WIN_MAX;
       for (let i = 0; i < this.notes.length; i++) {
         const n = this.notes[i];
         if (n.state !== 0 || n.c !== col) continue;
-        if (n.t > this.songTime + WIN_MISS) break;    // ordenadas por tiempo
-        const d = Math.abs(n.t - this.songTime);
-        if (d < bd) { bd = d; best = n; }
+        if (n.t > tp + WIN_MAX) break;                // ordenadas por tiempo
+        const d = Math.abs(n.t - tp);
+        if (d < bd && d <= n.win.miss) { bd = d; best = n; }
       }
       return best;
     }
 
     /* ------------------------------ aciertos --------------------------- */
-    judge(dt) {
+    judge(dt, win) {
       const a = Math.abs(dt);
-      if (a <= WIN_PERFECT) return 'perfect';
-      if (a <= WIN_GOOD) return 'good';
-      if (a <= WIN_OK) return 'ok';
+      if (a <= win.perfect) return 'perfect';
+      if (a <= win.good) return 'good';
+      if (a <= win.ok) return 'ok';
       return null;
     }
 
-    hitNote(n, col) {
-      const dt = this.songTime - n.t;
-      const q = this.judge(dt);
+    hitNote(n, col, tp) {
+      if (tp == null) tp = this.songTime;
+      const dt = tp - n.t;
+      const q = this.judge(dt, n.win);
       if (!q) return;
 
       n.state = 1;
-      n.hitTime = this.songTime;
+      n.hitTime = tp;
       this.hits++;
       this.streak++;
       if (this.streak > this.maxStreak) this.maxStreak = this.streak;
@@ -540,7 +572,10 @@
 
       const mult = this.multiplier();
       const base = q === 'perfect' ? 100 : q === 'good' ? 70 : 45;
-      const gain = Math.round(base * mult * (0.8 + 0.4 * Math.min(1.5, n.strength)));
+      // golpe de batería: acentos fuertes (bombo/caja marcados) pagan un 15 % más
+      const dr = n.drum || window.Bateria.cercano(this.drumHits, tp, 0.06);
+      const acento = dr && dr.s >= 0.8 ? 1.15 : 1;
+      const gain = Math.round(base * mult * acento * (0.8 + 0.4 * Math.min(1.5, n.strength)));
       this.score += gain;
 
       if (q === 'perfect') this.perfect++;
@@ -550,7 +585,8 @@
       // energía / aura
       this.heroe.hit(col, q);
       this.heroe.setEnergy(Math.min(1, 0.25 + this.streak / 60));
-      window.AudioSys.blip(col, q);
+      // el sonido del tambor ya sonó en press(); aquí sólo el efecto visual del golpe
+      if (dr) this.drumFx(col, dr, q);
 
       this.sparkAt(col, q);
       this.applyLightGain(q, n);
@@ -603,6 +639,33 @@
       }
       this.showJudge('break');
       this.updateScoreUi();
+    }
+
+    /** Respuesta visual al presionar: depende del timbre y la fuerza del golpe. */
+    drumFx(col, dr, q) {
+      const x = col * COL_W + COL_W / 2;
+      const fuerza = dr.s * (q === 'perfect' ? 1 : 0.7);
+      // el bombo "pega" en la pantalla (temblor mínimo, sólo en aciertos buenos)
+      if (dr.k === 0 && q !== 'ok') this.cameras.main.shake(70, 0.0012 + 0.0016 * fuerza);
+      const color = dr.k === 0 ? 0xffb347 : dr.k === 1 ? 0xffffff : 0xb8f0ff;
+      const ring = this.add.circle(x, HIT_Y + 4, 10, color, 0)
+        .setStrokeStyle(dr.k === 1 ? 3 : 2, color, 0.55 + 0.4 * fuerza).setDepth(5.5);
+      this.tweens.add({
+        targets: ring, scale: dr.k === 0 ? 3.2 : 2.2, alpha: 0,
+        duration: dr.k === 0 ? 260 : 180, ease: 'Quad.easeOut',
+        onComplete: () => ring.destroy()
+      });
+    }
+
+    /** El héroe sigue la batería del nivel aunque el jugador no pulse. */
+    driveDrums() {
+      const h = this.drumHits;
+      if (!h || !h.length || !this.heroe || !this.heroe.golpe) return;
+      const t = this.songTime;
+      while (this._dIdx < h.length && h[this._dIdx][0] <= t) {
+        const d = h[this._dIdx++];
+        if (t - d[0] < 0.12 && d[2] >= 0.35) this.heroe.golpe(d[1], d[2]);
+      }
     }
 
     ghost(col) {
@@ -893,6 +956,7 @@
       if (this.heroe) {
         this.heroe.beatPeriod = this.pattern.unit;
         this.heroe.update(dt, this.songTime);
+        this.driveDrums();
         this.heroe.setEnergy(Phaser.Math.Linear(this.heroe.energy, Math.min(1, 0.18 + this.streak / 48), 0.06));
       }
 
@@ -950,7 +1014,7 @@
         }
 
         // fallo por tiempo
-        if (n.state === 0 && tNow > n.t + WIN_OK) {
+        if (n.state === 0 && tNow > n.t + n.win.ok) {
           if (n.obj) this.missNote(n);
           else { n.state = 2; this.misses++; this.streak = 0; this.consecutiveMiss++; this.updateScoreUi(); }
         }
