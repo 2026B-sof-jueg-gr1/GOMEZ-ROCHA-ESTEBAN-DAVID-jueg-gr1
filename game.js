@@ -484,6 +484,7 @@ class GameScene extends Phaser.Scene {
     this.streak = 0;
     this.over = false;
     this.paused = false;
+    this.awaitingStart = Boolean(this.cfg.story);
     this.overTime = 0;
     this.music = null;
     this.audioElement = null;
@@ -517,6 +518,7 @@ class GameScene extends Phaser.Scene {
     // Paisaje andino específico del modo seleccionado
     if (this.cfg.buildScenery) this.cfg.buildScenery(this);
     else if (this.cfg.andesScenery) this.buildAndes();
+    if (this.cfg.hero) this.buildHero();
 
     // Líneas divisorias
     for (let i = 1; i < COLS; i++) {
@@ -565,6 +567,7 @@ class GameScene extends Phaser.Scene {
 
     // Menú de pausa
     this.buildPauseUI();
+    if (this.awaitingStart) this.buildStoryIntro();
 
     // Entrada
     this.input.on('pointerdown', (p, over) => {
@@ -573,6 +576,10 @@ class GameScene extends Phaser.Scene {
     });
     this.input.keyboard.on('keydown', (e) => {
       const key = e.key.toUpperCase();
+      if (this.awaitingStart) {
+        if (key === 'ENTER' || key === ' ') this.beginStory();
+        return;
+      }
       if (key === 'P') { this.togglePause(); return; }
       if (this.paused || this.over) {
         if (key === 'R') { this.scene.restart({ mode: this.mode }); return; }
@@ -590,8 +597,127 @@ class GameScene extends Phaser.Scene {
     }
 
     // Música
-    this.startMusic();
+    if (!this.awaitingStart) this.startMusic();
     this.events.once('shutdown', () => this.stopMusic());
+  }
+
+  buildHero() {
+    const g = this.add.graphics();
+    g.fillStyle(0xfacc15, 1);
+    g.fillTriangle(-10, -35, -25, -5, -2, -13);
+    g.fillTriangle(10, -35, 25, -5, 2, -13);
+    g.fillStyle(0xdc2626, 1);
+    g.fillTriangle(-8, -34, -18, -8, 0, -14);
+    g.fillTriangle(8, -34, 18, -8, 0, -14);
+
+    g.fillStyle(0x2563eb, 1);
+    g.fillRoundedRect(-11, -38, 22, 25, 6);
+    g.fillRoundedRect(-17, -34, 8, 19, 4);
+    g.fillRoundedRect(9, -34, 8, 19, 4);
+    g.fillStyle(0xdc2626, 1);
+    g.fillRoundedRect(-11, -18, 9, 17, 3);
+    g.fillRoundedRect(2, -18, 9, 17, 3);
+    g.fillRoundedRect(-13, -3, 12, 5, 2);
+    g.fillRoundedRect(1, -3, 12, 5, 2);
+    g.fillTriangle(0, -33, -5, -25, 5, -25);
+
+    g.fillStyle(0xf2c9a5, 1);
+    g.fillCircle(0, -47, 10);
+    g.fillStyle(0xdc2626, 1);
+    g.fillRoundedRect(-10, -51, 20, 5, 2);
+    g.fillStyle(0xffffff, 1);
+    g.fillCircle(-4, -48, 1.5);
+    g.fillCircle(4, -48, 1.5);
+
+    // Un pequeño ave acompaña al héroe en su viaje.
+    g.fillStyle(0xfacc15, 1);
+    g.fillEllipse(3, -60, 12, 9);
+    g.fillCircle(6, -64, 4);
+    g.fillStyle(0xf97316, 1);
+    g.fillTriangle(9, -64, 14, -62, 9, -60);
+    g.fillStyle(0x1e293b, 1);
+    g.fillCircle(7, -65, 1);
+
+    this.hero = g.setPosition(COL_W * 1.5, 500).setDepth(1.8);
+    this.heroBaseY = 500;
+    this.heroCol = 1;
+  }
+
+  buildStoryIntro() {
+    this.storyIntroItems = [];
+    const track = item => {
+      this.storyIntroItems.push(item);
+      return item;
+    };
+    track(this.add.rectangle(0, 0, W, H, 0x050816, 1).setOrigin(0).setDepth(20));
+    const panel = track(this.add.graphics().setDepth(21));
+    panel.fillStyle(0x15152d, 0.98);
+    panel.fillRoundedRect(28, 54, 344, 500, 20);
+    panel.lineStyle(3, 0xf59e0b, 1);
+    panel.strokeRoundedRect(28, 54, 344, 500, 20);
+
+    track(this.add.text(W / 2, 96, this.cfg.story.title, {
+      fontSize: '22px', color: '#fde68a', fontStyle: 'bold',
+      align: 'center', wordWrap: { width: 300 }
+    }).setOrigin(0.5).setDepth(22));
+    track(this.add.text(W / 2, 158, this.cfg.story.introduction, {
+      fontSize: '16px', color: '#ffffff', align: 'center', lineSpacing: 7,
+      wordWrap: { width: 300 }
+    }).setOrigin(0.5).setDepth(22));
+    track(this.add.text(W / 2, 235, 'MISIÓN', {
+      fontSize: '14px', color: '#fbbf24', fontStyle: 'bold'
+    }).setOrigin(0.5).setDepth(22));
+    track(this.add.text(W / 2, 272, this.cfg.story.objective, {
+      fontSize: '14px', color: '#e2e8f0', align: 'center', lineSpacing: 6,
+      wordWrap: { width: 300 }
+    }).setOrigin(0.5).setDepth(22));
+    track(this.add.text(W / 2, 325,
+      'D F J K  /  toca las columnas\n' +
+      this.cfg.story.victory + '\n' +
+      this.cfg.story.defeat, {
+        fontSize: '11px', color: '#cbd5e1', align: 'center', lineSpacing: 5,
+        wordWrap: { width: 300 }
+      }).setOrigin(0.5).setDepth(22));
+
+    this.hero.setPosition(W / 2, 465).setDepth(23).setScale(1.2);
+    const button = track(this.add.rectangle(W / 2, 526, 230, 46, 0xb45309)
+      .setStrokeStyle(2, 0xfde68a)
+      .setInteractive({ useHandCursor: true }).setDepth(24));
+    track(this.add.text(W / 2, 526, 'INICIAR SERENATA', {
+      fontSize: '17px', color: '#ffffff', fontStyle: 'bold'
+    }).setOrigin(0.5).setDepth(25));
+    button.on('pointerdown', () => this.beginStory());
+  }
+
+  beginStory() {
+    if (!this.awaitingStart) return;
+    this.awaitingStart = false;
+    this.storyIntroItems.forEach(item => item.destroy());
+    this.storyIntroItems = [];
+    this.heroBaseY = 500;
+    if (this.hero) {
+      this.hero.setDepth(1.8).setScale(1);
+      this.moveHero(1);
+    }
+    this.startMusic();
+  }
+
+  moveHero(col) {
+    if (!this.hero) return;
+    this.heroCol = col;
+    this.tweens.add({
+      targets: this.hero,
+      x: col * COL_W + COL_W / 2,
+      duration: (this.cfg.heroBeat || 0.455) * 260,
+      ease: 'Sine.easeOut'
+    });
+  }
+
+  updateHero(songTime) {
+    if (!this.hero || songTime < 0) return;
+    const beat = this.cfg.heroBeat || 0.455;
+    const phase = (songTime / beat) % 1;
+    this.hero.y = this.heroBaseY - Math.sin(phase * Math.PI) * 7;
   }
 
   /* ---- Paisaje andino (Ruta Ecuador) ---- */
@@ -757,7 +883,7 @@ class GameScene extends Phaser.Scene {
   }
 
   togglePause() {
-    if (this.over) return;
+    if (this.over || this.awaitingStart) return;
     this.paused = !this.paused;
     this.setPauseUI(this.paused);
     if (this.music) this.paused ? this.music.pause() : this.music.resume();
@@ -806,7 +932,7 @@ class GameScene extends Phaser.Scene {
 
   /* ---- Bucle principal ---- */
   update(time, delta) {
-    if (this.over || this.paused) return;
+    if (this.over || this.paused || this.awaitingStart) return;
 
     this.elapsed += delta;
     this.updateBackground();
@@ -869,6 +995,7 @@ class GameScene extends Phaser.Scene {
   updateRhythm(delta) {
     this.advanceClock(delta);
     const t = this.songTime;
+    this.updateHero(t);
     const fall = this.cfg.fall;
     const hitY = this.cfg.hitY;
 
@@ -905,7 +1032,7 @@ class GameScene extends Phaser.Scene {
 
   /* ---- Aciertos y errores ---- */
   handleTap(col) {
-    if (this.paused) return;
+    if (this.paused || this.awaitingStart) return;
 
     if (this.over) {
       if (this.winScreen) return; // en victoria se usan los botones
@@ -962,6 +1089,7 @@ class GameScene extends Phaser.Scene {
     this.tweens.add({ targets: this.scoreText, scale: { from: 1.3, to: 1 }, duration: 120 });
     this.tweens.add({ targets: this.pulse, alpha: { from: 0.3, to: 0 }, duration: 250 });
     if (freq) playMelodyNote(freq); else playKey(col);
+    if (this.cfg.hero) this.moveHero(col);
 
     if (this.streak % 4 === 0) this.showPraise();
     if (!this.cfg.rhythm && this.cfg.goal && this.score >= this.cfg.goal) this.endGame(true);
@@ -1021,11 +1149,14 @@ class GameScene extends Phaser.Scene {
     this.add.rectangle(0, 0, W, H, 0x000000, 0.75).setOrigin(0).setDepth(20);
     this.add.text(W / 2, H / 2,
       'PERDISTE\n\n' +
+      (this.cfg.story ? 'La sombra apagó la música.\n\n' : '') +
       'Puntaje: ' + this.score + (this.newRecord ? '  ¡NUEVO RÉCORD!' : '') + '\n' +
       'Mejor: ' + loadBest(this.mode) + '\n' +
       'Tiempo: ' + formatTime(this.clockMs()) + '\n\n' +
       'Toca para reiniciar\nR = reiniciar · M = menú', {
-        fontSize: '26px', color: '#ffffff', align: 'center', fontStyle: 'bold'
+        fontSize: this.cfg.story ? '20px' : '26px',
+        color: '#ffffff', align: 'center', fontStyle: 'bold',
+        wordWrap: { width: 360 }
       }).setOrigin(0.5).setDepth(21);
   }
 
@@ -1154,13 +1285,19 @@ class GameScene extends Phaser.Scene {
     this.add.text(cx, 463, 'MEJOR: ' + loadBest(this.mode), {
       fontSize: '14px', color: '#94a3b8'
     }).setOrigin(0.5).setDepth(D + 1);
+    if (this.cfg.story) {
+      this.add.text(cx, 484, this.cfg.story.victory, {
+        fontSize: '12px', color: '#fde68a', fontStyle: 'bold'
+      }).setOrigin(0.5).setDepth(D + 1);
+    }
 
     // Botones (ignoran toques durante los primeros 0.7 s)
+    const buttonY = this.cfg.story ? 523 : 505;
     const btn = (x, label, color, action) => {
-      const r = this.add.rectangle(x, 505, 150, 52, color)
+      const r = this.add.rectangle(x, buttonY, 150, 52, color)
         .setStrokeStyle(3, 0xffffff, 0.7).setDepth(D + 1)
         .setInteractive({ useHandCursor: true });
-      this.add.text(x, 505, label, {
+      this.add.text(x, buttonY, label, {
         fontSize: '20px', color: '#ffffff', fontStyle: 'bold',
         stroke: '#000000', strokeThickness: 3
       }).setOrigin(0.5).setDepth(D + 2);
@@ -1174,7 +1311,7 @@ class GameScene extends Phaser.Scene {
     btn(125, 'REINTENTAR', 0x2563eb, () => this.scene.restart({ mode: this.mode }));
     btn(275, 'MENÚ', 0xf59e0b, () => this.scene.start('Menu'));
 
-    this.add.text(cx, 548, 'R = reintentar  ·  M = menú', {
+    this.add.text(cx, this.cfg.story ? 560 : 548, 'R = reintentar  ·  M = menú', {
       fontSize: '12px', color: '#94a3b8'
     }).setOrigin(0.5).setDepth(D + 1);
 

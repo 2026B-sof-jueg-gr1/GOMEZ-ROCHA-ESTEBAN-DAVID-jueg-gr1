@@ -1,19 +1,103 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Piano Tiles - Phaser</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#050812" />
+  <title>El Último Chulla · El Resplandor de Quito</title>
   <style>
-    html, body { margin: 0; height: 100%; background: #111; overflow: hidden; }
-    #game { width: 100vw; height: 100vh; }
+    :root { color-scheme: dark; }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; height: 100%;
+      background: radial-gradient(120% 90% at 50% 0%, #101a36 0%, #060a18 55%, #02030a 100%);
+      overflow: hidden;
+      font-family: "Segoe UI", "Trebuchet MS", sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+    #wrap {
+      position: fixed; inset: 0;
+      display: flex; align-items: center; justify-content: center;
+    }
+    #game { line-height: 0; }
+    #game canvas { display: block; touch-action: none; }
+
+    /* halo suave detrás del marco del juego */
+    #frame-glow {
+      position: fixed; inset: 0; pointer-events: none;
+      box-shadow: inset 0 0 120px 40px rgba(2, 3, 10, 0.9);
+    }
+
+    /* pantalla de carga mientras Phaser arranca */
+    #boot {
+      position: fixed; inset: 0; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 18px;
+      background: #050812; color: #ffe7b0; z-index: 50;
+      transition: opacity .5s ease;
+    }
+    #boot .mark {
+      width: 54px; height: 54px; position: relative; opacity: .95;
+      animation: pulse 1.8s ease-in-out infinite;
+    }
+    #boot .mark::before, #boot .mark::after {
+      content: ""; position: absolute; background: #f2b33d;
+    }
+    #boot .mark::before { left: calc(50% - 9px); top: 0; width: 18px; height: 100%; }
+    #boot .mark::after { top: calc(50% - 9px); left: 0; width: 100%; height: 18px; }
+    #boot h1 {
+      font-size: 15px; letter-spacing: .32em; font-weight: 700; margin: 0;
+      text-transform: uppercase;
+    }
+    #boot p { margin: 0; font-size: 11px; color: #6f83a5; letter-spacing: .12em; }
+    @keyframes pulse { 0%,100% { opacity: .45; transform: scale(.94); } 50% { opacity: 1; transform: scale(1); } }
+    #boot.hide { opacity: 0; pointer-events: none; }
   </style>
 </head>
 <body>
-  <div id="game"></div>
+  <div id="wrap"><div id="game"></div></div>
+  <div id="frame-glow"></div>
+
+  <div id="boot">
+    <div class="mark"></div>
+    <h1>El Último Chulla</h1>
+    <p>Cargando el resplandor de Quito…</p>
+  </div>
+
   <script src="https://cdn.jsdelivr.net/npm/phaser@3.80.1/dist/phaser.min.js"></script>
-  <script src="nivel-pasillo.js"></script>
-  <script src="nivel-chulla.js"></script>
-  <script src="game.js"></script>
+
+  <!-- núcleo -->
+  <script src="js/audio.js"></script>
+  <script src="js/progreso.js"></script>
+  <script src="js/arte.js"></script>
+  <script src="js/heroe.js"></script>
+
+  <!-- partituras medidas del audio real -->
+  <script src="js/niveles.js"></script>
+
+  <!-- escenas -->
+  <script src="js/escenas.js"></script>
+  <script src="js/juego.js"></script>
+
+  <!-- arranque -->
+  <script src="js/main.js"></script>
+
+  <script>
+    // oculta la pantalla de carga cuando la primera escena esté lista
+    window.addEventListener('load', function () {
+      var tries = 0;
+      var iv = setInterval(function () {
+        tries++;
+        var g = window.game;
+        var ready = g && g.isBooted && g.scene && g.scene.getScenes(true).length > 0;
+        if (ready || tries > 60) {
+          clearInterval(iv);
+          var b = document.getElementById('boot');
+          b.classList.add('hide');
+          setTimeout(function () { b.remove(); }, 600);
+        }
+      }, 120);
+    });
+  </script>
 </body>
 </html>

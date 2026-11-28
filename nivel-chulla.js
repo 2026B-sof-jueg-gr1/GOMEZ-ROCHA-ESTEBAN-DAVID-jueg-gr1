@@ -1,40 +1,49 @@
 /* ==========================================================================
    NIVEL: EL CHULLA QUITEÑO
-   Usa los primeros 30 segundos del audio autorizado incluido en audio/.
+   Ataques alineados a la pista incluida en audio/ (primeros 30 segundos).
    ========================================================================== */
 (function () {
-  const BEAT = 60 / 96;
-  const EIGHTH = BEAT / 2;
-  const START = 0.1;
   const DURATION = 30;
 
-  // Patrón de juego en 3/4: cada carácter ocupa una corchea; '.' es silencio.
-  const BARS = [
-    '0.12.3', '2.0.1.', '3.2.10', '1.0.2.',
-    '0.2.1.', '3.1.20', '2.0.3.', '1.2.0.',
-    '0.1.3.', '2.0.1.', '3.2.10', '1.0.2.',
-    '0.2.1.', '3.1.20', '2.0.3.', '1.2.0.'
+  // Tiempo del golpe y carril. Los tiempos siguen los acentos de la grabación,
+  // incluidos los cambios de frase que no encajan en una cuadrícula uniforme.
+  const HITS = [
+    [1.14, 0], [1.83, 2], [2.50, 1], [2.93, 3],
+    [3.62, 1], [4.40, 0], [4.71, 2], [5.38, 3],
+    [6.17, 0], [6.50, 2], [6.93, 1], [7.73, 3],
+    [8.24, 2], [8.94, 0], [9.62, 3], [10.05, 1],
+    [10.73, 0], [11.41, 2], [11.83, 1], [12.51, 3],
+    [13.18, 0], [13.60, 2], [14.05, 1], [14.53, 3],
+    [14.95, 2], [15.39, 0], [15.86, 3], [16.32, 1],
+    [16.76, 2], [17.21, 0], [17.65, 1], [18.10, 3],
+    [18.55, 2], [19.00, 0], [19.43, 3], [19.89, 1],
+    [20.33, 2], [20.79, 0], [21.23, 1], [21.69, 3],
+    [22.12, 2], [22.58, 0], [23.01, 3], [23.47, 1],
+    [23.90, 2], [24.36, 0], [24.80, 1], [25.26, 3],
+    [25.69, 2], [26.15, 0], [26.59, 3], [27.05, 1],
+    [27.48, 2], [27.94, 0], [28.37, 1], [28.71, 3],
+    [29.05, 2], [29.40, 0], [29.72, 1]
   ];
 
   function buildMap() {
-    const times = [];
-    const cols = [];
-
-    BARS.forEach((bar, barIndex) => {
-      for (let slot = 0; slot < bar.length; slot++) {
-        const col = bar[slot];
-        if (col === '.') continue;
-        times.push(+(START + (barIndex * 6 + slot) * EIGHTH).toFixed(4));
-        cols.push(Number(col));
-      }
-    });
-
-    return { times, cols };
+    return {
+      times: HITS.map(hit => hit[0]),
+      cols: HITS.map(hit => hit[1])
+    };
   }
 
   window.NIVEL_CHULLA = {
-    label: 'EL CHULLA QUITEÑO',
+    label: 'CHULLA',
     rhythm: true,
+    story: {
+      title: 'EL GUARDIÁN DEL COMPÁS',
+      introduction: 'Una sombra quiere silenciar las calles de Quito.\nSolo la música puede devolverles su luz.',
+      objective: 'Sigue el ritmo y reúne las notas.\nGuía al héroe hasta el final.',
+      victory: 'Completa la canción para salvar la ciudad.',
+      defeat: 'Si pierdes toda tu vida, la sombra apagará la música.'
+    },
+    hero: true,
+    heroBeat: 0.455,
     map: buildMap(),
     externalAudio: true,
     musicFile: 'el-chulla-quiteno-grupo-tradicion-karaoke_VByYbZ2d.mp3',
