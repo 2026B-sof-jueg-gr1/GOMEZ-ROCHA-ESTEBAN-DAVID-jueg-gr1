@@ -15,7 +15,7 @@
       id: 'chulla', name: 'PLAZA GRANDE', song: 'El Chulla Quiteño',
       sub: 'Centro Histórico de Quito', file: 'audio/chulla-quiteno-letra_hzqT8Idu.mp3',
       length: 72, color: 0xf2b33d, accent: 0xd62828,
-      intro: 'La plaza duerme a oscuras. Cada golpe de tu rondador despierta una ventana, un farol, una cúpula.'
+      intro: 'La plaza duerme a oscuras. Cada golpe de tu tambor despierta una ventana, un farol, una cúpula.'
     },
     jilguerito: {
       id: 'jilguerito', name: 'QUITO ANDINO', song: 'Jilguerito',
@@ -223,7 +223,7 @@
         this.time.delayedCall(1200, () => lay.hero.root.scene.tweens.killTweensOf(lay.hero.body));
       });
       T(18400, () => {
-        // el rondador emite una pequeña luz
+        // el tambor emite una pequeña luz
         lay.hero.energy = 0.35;
         window.AudioSys.light();
         this.emitSpark(lay.hero.root.x, lay.hero.root.y - 62);

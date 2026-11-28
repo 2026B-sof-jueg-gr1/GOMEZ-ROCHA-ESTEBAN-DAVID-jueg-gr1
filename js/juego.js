@@ -103,6 +103,12 @@
       Arte.ensureTextures(this);
       window.AudioSys.unlock();
 
+      // barras laterales: paisaje del nivel, que se enciende con la luz
+      if (window.Paisaje) {
+        window.Paisaje.nivel(this.levelId);
+        this.events.once('shutdown', () => window.Paisaje.reposo());
+      }
+
       this.buildScenery();
       this.buildLanes();
       this.buildHud();
@@ -154,7 +160,11 @@
 
     /* --------------------------- escenario ---------------------------- */
     buildScenery() {
-      if (this.isAndes) {
+      if (window.Paisaje && window.Paisaje.centro) {
+        // el fondo de las teclas es el mismo paisaje de las barras laterales
+        // (SVG detrás del lienzo), que se ilumina con this.light
+        this.P = null;
+      } else if (this.isAndes) {
         this.P = Arte.andes(this);
       } else {
         this.P = Arte.plazaGrande(this);
@@ -742,10 +752,13 @@
       // suavizado (más rápido al encender que al apagar)
       const k = target > this.light ? 1.6 : 1.1;
       this.light += (target - this.light) * Math.min(1, dt * k * 2.2);
+      if (window.Paisaje) window.Paisaje.luz(this.light);
 
       const t = this.songTime;
-      if (this.isAndes) Arte.updateAndes(this.P, this.light, t, this.beatPulse);
-      else Arte.updatePlaza(this.P, this.light, t, this.beatPulse);
+      if (this.P) {
+        if (this.isAndes) Arte.updateAndes(this.P, this.light, t, this.beatPulse);
+        else Arte.updatePlaza(this.P, this.light, t, this.beatPulse);
+      }
 
       // barra
       const w = this.barW * this.light;

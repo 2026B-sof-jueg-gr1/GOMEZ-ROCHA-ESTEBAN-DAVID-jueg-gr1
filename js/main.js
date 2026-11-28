@@ -29,7 +29,9 @@
     width: W * SCALE,
     height: H * SCALE,
     parent: 'game',
-    backgroundColor: '#050812',
+    // lienzo transparente: el fondo de las teclas lo dibuja js/paisaje.js detrás
+    // (cuando no hay nivel en juego ese fondo es el mismo #050812 de antes)
+    transparent: true,
     scale: {
       mode: Phaser.Scale.FIT,
       autoCenter: Phaser.Scale.CENTER_BOTH

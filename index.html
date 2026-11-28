@@ -17,7 +17,7 @@
       user-select: none;
     }
     #wrap {
-      position: fixed; inset: 0;
+      position: fixed; inset: 0; z-index: 1;
       display: flex; align-items: center; justify-content: center;
     }
     #game { line-height: 0; }
@@ -26,7 +26,8 @@
     /* halo suave detrás del marco del juego */
     #frame-glow {
       position: fixed; inset: 0; pointer-events: none;
-      box-shadow: inset 0 0 120px 40px rgba(2, 3, 10, 0.9);
+      box-shadow: inset 0 0 90px 10px rgba(2, 3, 10, 0.55);
+      z-index: 2;
     }
 
     /* pantalla de carga mientras Phaser arranca */
@@ -55,6 +56,8 @@
   </style>
 </head>
 <body>
+  <!-- paisaje de las barras laterales (js/paisaje.js) -->
+  <div id="paisaje"></div>
   <div id="wrap"><div id="game"></div></div>
   <div id="frame-glow"></div>
 
@@ -70,6 +73,7 @@
   <script src="js/audio.js"></script>
   <script src="js/progreso.js"></script>
   <script src="js/arte.js"></script>
+  <script src="js/paisaje.js"></script>
   <script src="js/heroe.js"></script>
 
   <!-- partituras medidas del audio real -->
