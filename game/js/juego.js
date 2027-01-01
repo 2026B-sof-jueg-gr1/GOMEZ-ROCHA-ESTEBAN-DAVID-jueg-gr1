@@ -93,6 +93,7 @@
       this.phases = window.Fases ? window.Fases.tabla(this.levelId) : [];
       this.phase = null;
       this.phaseIndex = -1;
+      this.firstVictoryDone = false;
     }
 
     /* ------------------------------------------------------------------ */
@@ -236,6 +237,9 @@
       const f = this.add.graphics().setDepth(4.6);
       f.lineStyle(1, 0xffffff, 0.06);
       f.strokeRect(0, 60, W, HIT_Y - 40);
+
+      // estela de migas de pan (conecta notas iniciales para guiar la mirada)
+      this.breadcrumbGfx = this.add.graphics().setDepth(4.8);
     }
 
     isLaneActive(col) {
@@ -640,6 +644,12 @@
 
       this.showJudge(q);
       this.updateScoreUi();
+
+      // Primera victoria temprana (0-14.4 s, equivalente escalado de 0-60 s):
+      // 6 aciertos iniciales despiertan de golpe el primer farol/ventana de la plaza
+      if (!this.firstVictoryDone && this.phases.length && tp <= 14.8 && this.hits >= 6) {
+        this.triggerFirstVictory(col);
+      }
 
       // combo cada 10: mensaje ecuatoriano + efecto
       if (this.streak > 0 && this.streak % 10 === 0) {
@@ -1117,6 +1127,69 @@
           if (!this._press[c]) this.drawPad(c, 0);
         }
       }
+
+      this.drawBreadcrumbs();
+    }
+
+    /** Migas de pan luminosas entre notas guía visibles en F1 y F2. */
+    drawBreadcrumbs() {
+      const g = this.breadcrumbGfx;
+      if (!g) return;
+      g.clear();
+      if (!this.phases.length || (this.phase && this.phase.id > 2)) return;
+
+      const vis = [];
+      for (let i = 0; i < this.notes.length; i++) {
+        const n = this.notes[i];
+        if (n.phaseId > 2) break;
+        if (n.state === 0 && n.obj && n.obj.y >= 70 && n.obj.y <= HIT_Y + 8) {
+          vis.push(n);
+          if (vis.length >= 4) break;
+        }
+      }
+      for (let i = 0; i + 1 < vis.length; i++) {
+        const a = vis[i], b = vis[i + 1];
+        const x1 = a.c * COL_W + COL_W / 2, y1 = a.obj.y;
+        const x2 = b.c * COL_W + COL_W / 2, y2 = b.obj.y;
+        const steps = 6;
+        for (let s = 1; s < steps; s++) {
+          const k = s / steps;
+          const arc = Math.sin(k * Math.PI) * 10 * Math.sign(x2 - x1 || 1);
+          const px = Phaser.Math.Linear(x1, x2, k) + arc;
+          const py = Phaser.Math.Linear(y1, y2, k);
+          g.fillStyle(0xffd479, 0.34 * (1 - Math.abs(k - 0.5)));
+          g.fillCircle(px, py, 2.3);
+        }
+      }
+    }
+
+    triggerFirstVictory(col) {
+      this.firstVictoryDone = true;
+      // cruza el umbral visual de encendido de faroles/ventanas de la Plaza Grande
+      this.lightTarget = Math.min(1, Math.max(this.lightTarget + 0.045, 0.145));
+      window.AudioSys.light();
+      if (this.heroe) this.heroe.combo(6);
+      const x = col * COL_W + COL_W / 2;
+      this.brasas.emitParticleAt(x, HIT_Y - 12, 10);
+
+      const badge = this.add.text(W / 2, 272, '¡PRIMERA LUZ EN LA PLAZA!', {
+        fontFamily: '"Trebuchet MS", sans-serif',
+        fontSize: '16px',
+        color: '#ffd479',
+        fontStyle: 'bold',
+        stroke: '#04060e',
+        strokeThickness: 5
+      }).setOrigin(0.5).setDepth(8).setAlpha(0).setScale(0.75);
+
+      this.tweens.add({
+        targets: badge, alpha: 1, scale: 1, duration: 220, ease: 'Back.easeOut',
+        onComplete: () => {
+          this.tweens.add({
+            targets: badge, y: badge.y - 30, alpha: 0, duration: 850, delay: 260,
+            onComplete: () => badge.destroy()
+          });
+        }
+      });
     }
 
     spawnNote(n) {
