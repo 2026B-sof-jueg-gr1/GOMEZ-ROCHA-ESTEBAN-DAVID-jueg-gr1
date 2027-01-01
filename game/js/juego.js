@@ -87,6 +87,7 @@
       this.lastPraise = 0;
       this.fx = [];
       this._press = [0, 0, 0, 0];
+      this._cue = [0, 0, 0, 0];
       this._holdActive = [null, null, null, null];
       this._dIdx = 0;               // siguiente golpe de batería por reaccionar
       this.phases = window.Fases ? window.Fases.tabla(this.levelId) : [];
@@ -222,14 +223,14 @@
       this.hitLine.lineTo(W, HIT_Y + NOTE_H / 2);
       this.hitLine.strokePath();
 
-      // letras de las teclas
+      // letras grabadas en cada receptor (identificador físico, no frase tutorial)
       const keys = ['D', 'F', 'J', 'K'];
-      keys.forEach((k, i) => {
+      this.keyLabels = keys.map((k, i) =>
         this.add.text(i * COL_W + COL_W / 2, HIT_Y + 40, k, {
           fontFamily: '"Trebuchet MS", sans-serif', fontSize: '15px',
           color: this._hex(LANE_COLORS[i]), fontStyle: 'bold'
-        }).setOrigin(0.5).setDepth(4.5).setAlpha(0.55);
-      });
+        }).setOrigin(0.5).setDepth(4.5).setAlpha(0.55)
+      );
 
       // marco del campo
       const f = this.add.graphics().setDepth(4.6);
@@ -237,24 +238,42 @@
       f.strokeRect(0, 60, W, HIT_Y - 40);
     }
 
+    isLaneActive(col) {
+      if (!this.phase || !this.phase.lanes) return true;
+      return this.phase.lanes.indexOf(col) !== -1;
+    }
+
     drawPad(col, glow) {
       const p = this.pads[col];
+      if (!p) return;
       const g = p.g;
       const x = p.cx;
       const c1 = LANE_COLORS[col];
+      const active = this.isLaneActive(col);
+      const cue = (this._cue && this._cue[col]) || 0;
+      const eff = Math.max(glow || 0, cue * 0.72);
       g.clear();
-      // halo del carril
-      g.fillStyle(c1, 0.035 + glow * 0.20);
+      // halo del carril (carriles aún bloqueados quedan en penumbra limpia)
+      const laneAlpha = active ? (0.035 + eff * 0.20) : 0.01;
+      g.fillStyle(c1, laneAlpha);
       g.fillRect(col * COL_W + 1, 60, COL_W - 2, HIT_Y - 40);
-      // tecla
+      // tecla receptora
       const w = COL_W - 16, h = 30;
-      g.fillStyle(0x0b1226, 0.9);
+      g.fillStyle(0x0b1226, active ? 0.9 : 0.45);
       g.fillRoundedRect(x - w / 2, HIT_Y + 4, w, h, 9);
-      g.lineStyle(1.6, c1, 0.35 + glow * 0.65);
+      g.lineStyle(active ? 1.6 : 1.0, c1, active ? (0.35 + eff * 0.65) : 0.12);
       g.strokeRoundedRect(x - w / 2, HIT_Y + 4, w, h, 9);
-      if (glow > 0.01) {
-        g.fillStyle(c1, glow * 0.45);
+      if (eff > 0.01) {
+        g.fillStyle(c1, eff * (glow > 0 ? 0.45 : 0.28));
         g.fillRoundedRect(x - w / 2, HIT_Y + 4, w, h, 9);
+      }
+      if (cue > 0.05 && !glow) {
+        // señal visual sin texto: aro guía que invita a pulsar cuando llega la nota
+        g.lineStyle(2, 0xfff0c0, cue * 0.75);
+        g.strokeRoundedRect(x - w / 2 - 2 * cue, HIT_Y + 4 - 2 * cue, w + 4 * cue, h + 4 * cue, 10);
+      }
+      if (this.keyLabels && this.keyLabels[col]) {
+        this.keyLabels[col].setAlpha(active ? (0.55 + eff * 0.42) : 0.16);
       }
     }
 
@@ -921,11 +940,6 @@
       c.add(line);
       c.add(UI.textile(this, W / 2 - 60, 284, 120, 12));
       c.add(UI.body(this, W / 2, 330, this.cfg.intro, 12, '#b6c4dd'));
-      const hint = this.add.text(W / 2, 430, 'D  F  J  K   ·   toca los carriles', {
-        fontFamily: '"Trebuchet MS", sans-serif', fontSize: '13px',
-        color: '#7f92b3', fontStyle: 'bold'
-      }).setOrigin(0.5);
-      c.add(hint);
 
       this.tweens.add({ targets: c, alpha: { from: 0, to: 1 }, duration: 260 });
       this.time.delayedCall(1750, () => {
@@ -954,7 +968,10 @@
     }
 
     onPhaseEnter(next, prev) {
-      // punto de extensión para hitos, tensión, cámara y faroles-llave
+      // refresca foco visual de carriles activos al abrir una novedad
+      if (this.pads) {
+        for (let c = 0; c < COLS; c++) this.drawPad(c, this._press[c]);
+      }
       this.events.emit('phasechange', next, prev);
     }
 
@@ -1010,6 +1027,7 @@
 
     updateNotes(dt) {
       const tNow = this.songTime;
+      const nextCue = [0, 0, 0, 0];
 
       for (let i = 0; i < this.notes.length; i++) {
         const n = this.notes[i];
@@ -1019,10 +1037,20 @@
           this.spawnNote(n);
         }
 
+        // pre-iluminación sin texto en F1 y en la primera aparición de cada carril
+        if (n.state === 0 && (n.phaseId === 1 || n.firstOfLane)) {
+          const rem = n.t - tNow;
+          if (rem >= -0.06 && rem <= 0.95) {
+            const pulse = 1 - Math.max(0, rem) / 0.95;
+            if (pulse > nextCue[n.c]) nextCue[n.c] = pulse;
+          }
+        }
+
         const y = HIT_Y - (n.t - tNow) * NOTE_SPEED;
 
         if (n.obj) {
           n.obj.y = y;
+          if (n.glow) n.glow.y = y;
           // la nota se agranda al acercarse al receptor
           const k = Phaser.Math.Clamp(1 - (n.t - tNow) / TRAVEL, 0, 1);
           const sc = 0.86 + 0.14 * k;
@@ -1064,16 +1092,31 @@
           this.finishHold(n);
         }
       }
+
+      // actualiza los receptores cuya señal guía cambió
+      for (let c = 0; c < COLS; c++) {
+        if (Math.abs(nextCue[c] - this._cue[c]) > 0.02) {
+          this._cue[c] = nextCue[c];
+          if (!this._press[c]) this.drawPad(c, 0);
+        }
+      }
     }
 
     spawnNote(n) {
       const cx = n.c * COL_W + COL_W / 2;
       const col = LANE_COLORS[n.c];
       const y = HIT_Y - (n.t - this.songTime) * NOTE_SPEED;
+      const isGuide = n.phaseId === 1 || n.firstOfLane;
 
-      // resplandor de fondo
-      const glow = this.add.circle(cx, y, 22, col, 0.20).setDepth(5.0).setBlendMode('ADD');
-      this.tweens.add({ targets: glow, scale: { from: 0.7, to: 1.15 }, alpha: { from: 0.28, to: 0.12 }, duration: 420, yoyo: true, repeat: -1 });
+      // resplandor de fondo (mayor en notas guía para aprendizaje sin palabras)
+      const glow = this.add.circle(cx, y, isGuide ? 28 : 22, col, isGuide ? 0.30 : 0.20)
+        .setDepth(5.0).setBlendMode('ADD');
+      this.tweens.add({
+        targets: glow,
+        scale: { from: isGuide ? 0.8 : 0.7, to: isGuide ? 1.3 : 1.15 },
+        alpha: { from: isGuide ? 0.38 : 0.28, to: 0.14 },
+        duration: 420, yoyo: true, repeat: -1
+      });
 
       let tail = null;
       if (n.hold) {
