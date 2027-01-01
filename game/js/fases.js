@@ -19,7 +19,9 @@
         emotion: 'Curiosidad',
         reward: 'Notas guía',
         t0: 0.0,
-        t1: 7.2
+        t1: 7.2,
+        minGap: 0.68,
+        targetDensity: 0.85
       },
       {
         id: 2,
@@ -29,7 +31,9 @@
         emotion: 'Confianza',
         reward: 'Primera victoria',
         t0: 7.2,
-        t1: 14.4
+        t1: 14.4,
+        minGap: 0.40,
+        targetDensity: 1.45
       },
       {
         id: 3,
@@ -39,7 +43,9 @@
         emotion: 'Tensión',
         reward: 'Farol del cabildo',
         t0: 14.4,
-        t1: 43.2
+        t1: 43.2,
+        minGap: 0,
+        targetDensity: 2.0
       },
       {
         id: 4,
@@ -49,7 +55,9 @@
         emotion: 'Alivio',
         reward: 'Vista de la meta',
         t0: 43.2,
-        t1: 57.6
+        t1: 57.6,
+        minGap: 0.78,
+        targetDensity: 1.0
       },
       {
         id: 5,
@@ -59,7 +67,9 @@
         emotion: 'Euforia',
         reward: 'Fragmento de luz',
         t0: 57.6,
-        t1: 72.0
+        t1: 72.0,
+        minGap: 0,
+        targetDensity: 2.0
       }
     ]
   };
@@ -81,6 +91,41 @@
         if (clamped < list[i].t1 || i === list.length - 1) return list[i];
       }
       return list[list.length - 1];
+    },
+
+    /**
+     * Moldea la densidad en ondas (Curva de Flujo) sobre notas ya ancladas a la
+     * batería real: conserva intacto `n.t` y `n.drum`, priorizando los golpes de
+     * batería más marcados en las fases de aprendizaje (F1-F2) y respiro (F4).
+     */
+    moldearCurva(levelId, notes) {
+      const list = TABLAS[levelId];
+      if (!list || !list.length) return notes;
+      const out = [];
+      for (let p = 0; p < list.length; p++) {
+        const ph = list[p];
+        const seg = notes.filter(n =>
+          n.t >= ph.t0 && (p === list.length - 1 ? n.t <= ph.t1 + 0.5 : n.t < ph.t1)
+        );
+        const mg = ph.minGap || 0;
+        const kept = [];
+        for (let i = 0; i < seg.length; i++) {
+          const n = seg[i];
+          n.phaseId = ph.id;
+          const peso = (n.drum ? n.drum.s : 0.5) + 0.25 * Math.min(1.5, n.strength || 1);
+          n._peso = peso;
+          if (!mg || !kept.length || n.t - kept[kept.length - 1].t >= mg) {
+            kept.push(n);
+          } else if (peso > kept[kept.length - 1]._peso + 0.04) {
+            if (kept.length < 2 || n.t - kept[kept.length - 2].t >= mg) {
+              kept[kept.length - 1] = n;
+            }
+          }
+        }
+        for (let k = 0; k < kept.length; k++) out.push(kept[k]);
+      }
+      out.forEach((n, idx) => { n.idx = idx; });
+      return out;
     }
   };
 

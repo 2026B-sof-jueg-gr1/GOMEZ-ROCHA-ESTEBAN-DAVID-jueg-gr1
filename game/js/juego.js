@@ -139,9 +139,13 @@
       this.drumHits = window.Bateria.hits(this.levelId);
       window.Bateria.anclar(this.notes, this.drumHits);
       this.notes.forEach(n => { n.win = window.Bateria.ventanas(n.drum); });
+      if (window.Fases) {
+        this.notes = window.Fases.moldearCurva(this.levelId, this.notes);
+      }
 
-      // contadores
+      // contadores y escala de luz compensada si la curva filtró notas
       this.totalNotes = this.notes.length;
+      this.lightScale = this.totalNotes > 0 ? (this.pattern.notes.length / this.totalNotes) : 1;
       this.updatePhase(0);
 
       this.events.once('shutdown', () => this.cleanup());
@@ -737,7 +741,8 @@
        ------------------------------------------------------------------ */
     applyLightGain(q, n) {
       const quality = q === 'perfect' ? 1.0 : q === 'good' ? 0.78 : 0.55;
-      const gain = 0.0145 * quality * (0.9 + 0.2 * Math.min(1.5, n.strength || 1));
+      const scale = this.lightScale || 1;
+      const gain = 0.0145 * scale * quality * (0.9 + 0.2 * Math.min(1.5, n.strength || 1));
       this.lightTarget = Math.min(1, this.lightTarget + gain);
       // energía que viaja al escenario
       this.energy += q === 'perfect' ? 3 : 2;
