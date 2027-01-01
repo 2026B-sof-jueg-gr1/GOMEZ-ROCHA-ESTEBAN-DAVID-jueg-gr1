@@ -106,8 +106,10 @@
     create() {
       const s = window.PAL_S || 2;
       this.cameras.main.setZoom(s).centerOn(W / 2, H / 2);
-      this.cameras.main.fadeIn(500, 0, 0, 0);
-      this.cameras.main.setBackgroundColor('#050812');
+      this.cameras.main.fadeIn(1000, 0, 0, 0);
+      if (!(window.Paisaje && window.Paisaje.centro)) {
+        this.cameras.main.setBackgroundColor('#050812');
+      }
 
       Arte.ensureTextures(this);
       window.AudioSys.unlock();
@@ -1017,12 +1019,14 @@
       return '#' + n.toString(16).padStart(6, '0');
     }
 
-    /* --------------------------- tarjeta de nivel ---------------------- */
+    /* -------------------- título en vivo sobre escena ------------------ */
     showLevelCard() {
       const c = this.add.container(0, 0).setDepth(26);
       const g = this.add.graphics();
-      g.fillStyle(0x02030a, 0.82);
-      g.fillRect(0, 0, W, H);
+      g.fillStyle(0x050919, 0.66);
+      g.fillRoundedRect(24, 198, W - 48, 168, 16);
+      g.lineStyle(1.4, this.cfg.color, 0.45);
+      g.strokeRoundedRect(24, 198, W - 48, 168, 16);
       c.add(g);
 
       c.add(UI.title(this, W / 2, 232, this.cfg.name, 26, '#ffffff'));
