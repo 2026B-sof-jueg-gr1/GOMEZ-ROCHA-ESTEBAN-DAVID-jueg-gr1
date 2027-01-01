@@ -105,6 +105,7 @@
     /* ------------------------------------------------------------------ */
     create() {
       const s = window.PAL_S || 2;
+      this.baseZoom = s;
       this.cameras.main.setZoom(s).centerOn(W / 2, H / 2);
       this.cameras.main.fadeIn(1000, 0, 0, 0);
       if (!(window.Paisaje && window.Paisaje.centro)) {
@@ -542,6 +543,7 @@
 
     doPause() {
       this.paused = true;
+      if (this.baseZoom) this.cameras.main.zoomTo(this.baseZoom, 220, 'Sine.easeOut', true);
       window.AudioSys.pause();
       window.AudioSys.ambienceOff();
 
@@ -570,6 +572,7 @@
     doResume() {
       this.paused = false;
       if (this.pausePanel) { this.pausePanel.destroy(true); this.pausePanel = null; }
+      this.applyPhaseCamera(this.phase, 320);
       window.AudioSys.resume();
     }
 
@@ -1072,8 +1075,17 @@
       if (next.id > 1) {
         this.evaluateGates(next.id - 1);
         this.pulseMilestone(next);
+        this.applyPhaseCamera(next);
       }
       this.events.emit('phasechange', next, prev);
+    }
+
+    /** Micro-cinemática de cámara por fase (<= 3.8 % para no recortar HUD ni carriles táctiles). */
+    applyPhaseCamera(ph, durOverride) {
+      if (!ph || !this.baseZoom || this.finished) return;
+      const factor = ph.id === 3 ? 1.032 : ph.id === 5 ? 1.038 : 1.0;
+      const dur = durOverride || (ph.id === 4 ? 1100 : 880);
+      this.cameras.main.zoomTo(this.baseZoom * factor, dur, 'Sine.easeInOut', true);
     }
 
     pulseMilestone(ph) {
@@ -1438,6 +1450,7 @@
       if (this.finished) return;
       this.finished = true;
       this.ended = true;
+      if (this.baseZoom) this.cameras.main.zoomTo(this.baseZoom, 500, 'Sine.easeOut', true);
       this.songTime = Math.min(this.songTime, this.pattern.duration);
       window.AudioSys.stop(700);
 
