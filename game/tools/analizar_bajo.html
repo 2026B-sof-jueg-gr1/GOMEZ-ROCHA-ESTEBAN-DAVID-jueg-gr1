@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>Análisis del bajo (vadim)</title></head>
+<body style="font:12px monospace;background:#111;color:#ddd">
+<!--
+  Herramienta de desarrollo (no se carga en el juego).
+  Decodifica con Web Audio el stem de bajo y la mezcla completa de "vadim",
+  mide los ataques del bajo y calcula el tempo. Sirve desde la raíz del repo:
+      python -m http.server 8000   ->   http://localhost:8000/game/tools/analizar_bajo.html
+  Parámetros: ?t0=<s>&t1=<s> limita la lista de ataques a esa ventana.
+  El resultado (JSON en #out) alimenta game/js/intro_vadim.js.
+-->
+<pre id="out">analizando…</pre>
+<script>
+(async () => {
+  const q = new URLSearchParams(location.search);
+  const STEM = '../audio/audio [bass] - vadim.mp3';
+  const MIX = '../audio/vadim_makes_sound-atlas-ecuador-596167.mp3';
+  const ctx = new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(1, 44100, 44100);
+  const dec = async u => ctx.decodeAudioData(await (await fetch(encodeURI(u))).arrayBuffer());
+
+  const bass = await dec(STEM), mix = await dec(MIX);
+  const sr = bass.sampleRate, x = bass.getChannelData(0);
+
+  // envolvente de baja frecuencia (filtro 1 polo ~180 Hz sobre la señal rectificada)
+  const hop = Math.round(sr * 0.005);
+  const a = Math.exp(-2 * Math.PI * 180 / sr);
+  let y = 0; const env = [];
+  for (let i = 0; i < x.length; i += hop) {
+    let s = 0;
+    for (let j = i; j < Math.min(x.length, i + hop); j++) { y = (1 - a) * Math.abs(x[j]) + a * y; s += y; }
+    env.push(s / hop);
+  }
+  const db = env.map(v => Math.log(1e-6 + v));
+  const dt = hop / sr;
+  // flujo: subida de energía frente a los ~60 ms previos
+  const lag = Math.round(0.06 / dt);
+  const flux = db.map((v, i) => Math.max(0, v - (i >= lag ? db[i - lag] : v)));
+  const sm = flux.map((_, i) => {
+    let s = 0, c = 0;
+    for (let k = -2; k <= 2; k++) if (flux[i + k] !== undefined) { s += flux[i + k]; c++; }
+    return s / c;
+  });
+  const sorted = [...sm].sort((p, q2) => p - q2);
+  const thr = Math.max(0.35, sorted[Math.floor(sorted.length * 0.93)] * 0.6);
+  const minGap = 0.14;
+  const onsets = [];
+  for (let i = 2; i < sm.length - 2; i++) {
+    if (sm[i] >= thr && sm[i] >= sm[i - 1] && sm[i] > sm[i + 1]) {
+      const t = i * dt;
+      if (!onsets.length || t - onsets[onsets.length - 1].t >= minGap) {
+        // pico real de la envolvente en los 90 ms siguientes
+        let bi = i, bv = env[i];
+        for (let k = i; k < Math.min(env.length, i + Math.round(0.09 / dt)); k++) if (env[k] > bv) { bv = env[k]; bi = k; }
+        onsets.push({ t: +t.toFixed(3), pk: +(bi * dt).toFixed(3), s: +sm[i].toFixed(2), a: +bv.toFixed(4) });
+      }
+    }
+  }
+  // tempo: autocorrelación de los ataques (60-180 BPM)
+  const grid = Math.round(1 / 0.01);
+  const act = new Float32Array(Math.ceil(bass.duration * grid) + 2);
+  onsets.forEach(o => act[Math.round(o.t * grid)] += o.s);
+  let best = 0, bestLag = 0;
+  for (let L = Math.round(60 / 180 * grid); L <= Math.round(60 / 60 * grid); L++) {
+    let s = 0; for (let i = 0; i + L < act.length; i++) s += act[i] * act[i + L];
+    if (s > best) { best = s; bestLag = L; }
+  }
+  // ataques por segundo (para elegir el tramo)
+  const perSec = [];
+  for (let s = 0; s < Math.ceil(bass.duration); s++) perSec.push(onsets.filter(o => o.t >= s && o.t < s + 1).length);
+  // Selección de la intro jugable: ventana de 8 s que arranca con la entrada del bajo (~4.2 s),
+  // solo ataques claros (s >= 0.9), separados >= 0.3 s (si chocan gana el más fuerte) y
+  // alternando los carriles D (0) y F (1): una sola novedad a la vez.
+  const I0 = 4.0, I1 = 12.2, MINS = 0.9, GAP = 0.3;
+  const sel = [];
+  onsets.filter(o => o.t >= I0 && o.t <= I1 && o.s >= MINS).forEach(o => {
+    const n = { t: +(((o.t + o.pk) / 2)).toFixed(3), s: o.s };
+    const last = sel[sel.length - 1];
+    if (last && n.t - last.t < GAP) { if (n.s > last.s) sel[sel.length - 1] = n; } else sel.push(n);
+  });
+  const intro = sel.map((n, i) => ({ t: n.t, c: i % 2, s: +Math.min(1.5, 0.5 + n.s / 5).toFixed(2) }));
+  const t0 = parseFloat(q.get('t0') || '0'), t1 = parseFloat(q.get('t1') || '1e9');
+  const out = {
+    intro,
+    stemDur: +bass.duration.toFixed(2), mixDur: +mix.duration.toFixed(2), sr,
+    bpm: +(60 / (bestLag / grid)).toFixed(1), beatSec: +(bestLag / grid).toFixed(3),
+    total: onsets.length, perSec,
+    onsets: onsets.filter(o => o.t >= t0 && o.t <= t1)
+  };
+  document.getElementById('out').textContent = JSON.stringify(out);
+  window.__RESULT__ = out;
+})().catch(e => { document.getElementById('out').textContent = 'ERROR ' + e; });
+</script>
+</body></html>

@@ -45,6 +45,7 @@
       const bar = this.add.rectangle(W / 2 - 100, 390, 0, 6, 0xf2b33d).setOrigin(0, 0.5).setDepth(3);
 
       const files = [LEVELS.chulla.file, LEVELS.jilguerito.file];
+      if (window.INTRO_VADIM && window.INTRO_VADIM.file) files.push(window.INTRO_VADIM.file);
       let pressed = false;
 
       const start = () => {
@@ -89,33 +90,222 @@
   }
 
   /* ================================================================== */
-  /*  INTRO — Quito se apaga                                            */
+  /*  INTRO JUGABLE — Quito se apaga al pulso del bajo (Vadim, 10 s)    */
   /* ================================================================== */
+  const INTRO_X = [146, 254];
+  const INTRO_COLS = [0xff6b8a, 0xf2b33d];
+  const INTRO_SPAWN_Y = 176;
+  const INTRO_HIT_Y = 472;
+  const INTRO_TRAVEL = 1.45;
+  const INTRO_WIN = 0.24;
+
   class IntroScene extends Phaser.Scene {
     constructor() { super('Intro'); }
 
+    init(data) {
+      this.fromMenu = !!(data && data.fromMenu);
+    }
+
     create() {
       setupCamera(this);
-      this.cameras.main.fadeIn(600, 0, 0, 0);
+      this.cameras.main.fadeIn(500, 0, 0, 0);
       const lay = this.buildLayeredCity();
       this.lay = lay;
-      this.step = 0;
       this.timers = [];
-      this.skippable = true;
       this.finished = false;
+      this.introTime = 0;
+      this.introHits = 0;
+      this._relitCursor = 0;
+      this._press = [0, 0];
+      this._cue = [0, 0];
+
+      const cfg = window.INTRO_VADIM || {
+        file: 'audio/vadim_makes_sound-atlas-ecuador-596167.mp3',
+        startAt: 2.6, endAt: 12.6, duration: 10.0, notes: []
+      };
+      this.introCfg = cfg;
+      this.notes = cfg.notes.map((n, i) => ({
+        t: n.t, c: n.c, s: n.s || 1, state: 0, idx: i, obj: null, glow: null
+      }));
+
+      this.buildIntroLanes();
+      this.bindIntroInput();
 
       // Botón saltar
-      this.skipChip = UI.chip(this, W - 48, 26, 'SALTAR ▸', () => this.goMenu(), { w: 78, h: 26, size: 11 });
+      this.skipChip = UI.chip(this, W - 48, 26, 'SALTAR ▸', () => this.finishIntro(), { w: 78, h: 26, size: 11 });
       this.skipChip.g.setDepth(30); this.skipChip.t.setDepth(31); this.skipChip.z.setDepth(32);
 
-      this.runTimeline(lay);
-      this.input.on('pointerdown', (p, over) => {
-        if (over && over.length) return;
-        this.next();
+      this.events.once('shutdown', () => {
+        window.AudioSys.stop(0);
       });
-      this.input.keyboard.on('keydown-SPACE', () => this.next());
-      this.input.keyboard.on('keydown-ENTER', () => this.next());
-      this.input.keyboard.on('keydown-ESC', () => this.goMenu());
+
+      this.startIntroMusic();
+      this.runTimeline(lay);
+
+      this.input.keyboard.on('keydown-SPACE', () => this.finishIntro());
+      this.input.keyboard.on('keydown-ENTER', () => this.finishIntro());
+      this.input.keyboard.on('keydown-ESC', () => this.finishIntro());
+    }
+
+    startIntroMusic() {
+      const cfg = this.introCfg;
+      window.AudioSys.unlock();
+      this.track = window.AudioSys.play(cfg.file, {
+        startAt: cfg.startAt,
+        endAt: cfg.endAt,
+        fadeIn: 320,
+        onTime: cur => { if (cur >= cfg.endAt && !this.finished) this.finishIntro(); }
+      });
+    }
+
+    buildIntroLanes() {
+      const g = this.add.graphics().setDepth(4.1);
+      // dos carriles translúcidos sobre la ciudad para probar D y F desde el segundo 1
+      [0, 1].forEach(c => {
+        const cx = INTRO_X[c];
+        g.fillStyle(0x040712, 0.34);
+        g.fillRoundedRect(cx - 42, INTRO_SPAWN_Y - 12, 84, INTRO_HIT_Y - INTRO_SPAWN_Y + 52, 12);
+        g.lineStyle(1, 0xffffff, 0.08);
+        g.strokeRoundedRect(cx - 42, INTRO_SPAWN_Y - 12, 84, INTRO_HIT_Y - INTRO_SPAWN_Y + 52, 12);
+      });
+
+      this.pads = [];
+      this.keyLabels = [];
+      ['D', 'F'].forEach((k, c) => {
+        const pad = this.add.graphics().setDepth(4.5);
+        this.pads.push(pad);
+        const lbl = this.add.text(INTRO_X[c], INTRO_HIT_Y + 33, k, {
+          fontFamily: '"Trebuchet MS", sans-serif', fontSize: '15px',
+          color: c === 0 ? '#ff6b8a' : '#f2b33d', fontStyle: 'bold'
+        }).setOrigin(0.5).setDepth(4.7).setAlpha(0.7);
+        this.keyLabels.push(lbl);
+        this.drawIntroPad(c);
+      });
+    }
+
+    drawIntroPad(c) {
+      const g = this.pads[c];
+      if (!g) return;
+      const x = INTRO_X[c];
+      const col = INTRO_COLS[c];
+      const eff = Math.max(this._press[c], this._cue[c] * 0.78);
+      g.clear();
+      g.fillStyle(col, 0.04 + eff * 0.18);
+      g.fillRoundedRect(x - 38, INTRO_SPAWN_Y - 6, 76, INTRO_HIT_Y - INTRO_SPAWN_Y + 10, 10);
+      g.fillStyle(0x0b1226, 0.9);
+      g.fillRoundedRect(x - 34, INTRO_HIT_Y - 12, 68, 26, 8);
+      g.lineStyle(1.8, col, 0.45 + eff * 0.55);
+      g.strokeRoundedRect(x - 34, INTRO_HIT_Y - 12, 68, 26, 8);
+      if (eff > 0.02) {
+        g.fillStyle(col, eff * 0.42);
+        g.fillRoundedRect(x - 34, INTRO_HIT_Y - 12, 68, 26, 8);
+      }
+      if (this._cue[c] > 0.06 && !this._press[c]) {
+        const k = this._cue[c];
+        g.lineStyle(2, 0xfff0c0, k * 0.8);
+        g.strokeRoundedRect(x - 34 - 2 * k, INTRO_HIT_Y - 12 - 2 * k, 68 + 4 * k, 26 + 4 * k, 9);
+      }
+      if (this.keyLabels[c]) this.keyLabels[c].setAlpha(0.65 + eff * 0.35);
+    }
+
+    bindIntroInput() {
+      const kb = this.input.keyboard;
+      kb.on('keydown', e => {
+        const k = e.key.toUpperCase();
+        if ((k === 'D' || k === 'F') && !e.repeat) this.pressIntro(k === 'D' ? 0 : 1);
+      });
+      kb.on('keyup', e => {
+        const k = e.key.toUpperCase();
+        if (k === 'D' || k === 'F') this.releaseIntro(k === 'D' ? 0 : 1);
+      });
+      // zonas táctiles: mitad izquierda = D, mitad derecha = F (bajo la franja de SALTAR)
+      [0, 1].forEach(c => {
+        const z = this.add.zone(c * (W / 2), 62, W / 2, H - 62)
+          .setOrigin(0).setInteractive({ useHandCursor: true }).setDepth(12);
+        z.on('pointerdown', () => this.pressIntro(c));
+        z.on('pointerup', () => this.releaseIntro(c));
+        z.on('pointerout', () => this.releaseIntro(c));
+      });
+    }
+
+    pressIntro(col) {
+      if (this.finished) return;
+      window.AudioSys.unlock();
+      if (this.track && this.track.blocked) {
+        this.track.blocked = false;
+        this.track.el.play().catch(() => {});
+      }
+      this._press[col] = 1;
+      this.drawIntroPad(col);
+
+      // respuesta inmediata del Chulla y su tambor
+      window.AudioSys.tambor(col, 0.85);
+      if (this.lay && this.lay.hero) {
+        this.lay.hero.look(col === 0 ? 1.2 : 2.6);
+        if (this.lay.hero.tocar) this.lay.hero.tocar(col, 0.9);
+      }
+
+      let best = null, bd = INTRO_WIN;
+      for (let i = 0; i < this.notes.length; i++) {
+        const n = this.notes[i];
+        if (n.state !== 0 || n.c !== col) continue;
+        const d = Math.abs(n.t - this.introTime);
+        if (d <= bd) { bd = d; best = n; }
+      }
+      if (best) this.hitIntroNote(best);
+      else this.relightSpark(col, false);
+    }
+
+    releaseIntro(col) {
+      this._press[col] = 0;
+      this.drawIntroPad(col);
+    }
+
+    hitIntroNote(n) {
+      n.state = 1;
+      this.introHits++;
+      window.AudioSys.light();
+      this.relightSpark(n.c, true);
+      if (n.obj) {
+        const ring = this.add.circle(n.obj.x, INTRO_HIT_Y, 13, INTRO_COLS[n.c], 0)
+          .setStrokeStyle(2.4, 0xfff0c0, 0.95).setDepth(5.6);
+        this.tweens.add({
+          targets: ring, scale: 2.2, alpha: 0, duration: 280,
+          onComplete: () => ring.destroy()
+        });
+        this.tweens.add({
+          targets: n.obj, scaleX: 1.6, scaleY: 1.6, alpha: 0, duration: 160,
+          onComplete: () => this.destroyIntroNote(n)
+        });
+      }
+      if (n.glow) n.glow.setAlpha(0);
+    }
+
+    relightSpark(col, strong) {
+      const lay = this.lay;
+      if (!lay) return;
+      this.emitSpark(INTRO_X[col], INTRO_HIT_Y - 6);
+      if (lay.hero) lay.hero.energy = Math.min(0.95, (lay.hero.energy || 0.2) + (strong ? 0.14 : 0.04));
+      if (!strong) return;
+      // cada bajo acertado devuelve vida a ventanas apagadas y a un farol
+      for (let k = 0; k < 3; k++) {
+        const w = lay.windows[(this._relitCursor++) % lay.windows.length];
+        if (w && w.o) {
+          this.tweens.killTweensOf(w.o);
+          this.tweens.add({ targets: w.o, alpha: 0.92, duration: 220 });
+        }
+      }
+      const f = lay.faroles[this.introHits % lay.faroles.length];
+      if (f) {
+        this.tweens.killTweensOf([f.halo, f.core]);
+        this.tweens.add({ targets: f.halo, alpha: 0.32, duration: 260 });
+        this.tweens.add({ targets: f.core, alpha: 0.92, duration: 260 });
+      }
+    }
+
+    destroyIntroNote(n) {
+      if (n.obj) { n.obj.destroy(); n.obj = null; }
+      if (n.glow) { n.glow.destroy(); n.glow = null; }
     }
 
     /** Ciudad en capas: cielo, cerros, fachadas, ventanas encendidas. */
@@ -189,52 +379,108 @@
     runTimeline(lay) {
       const T = (ms, fn) => this.timers.push(this.time.delayedCall(ms, fn));
 
-      // 1. Ciudad iluminada y viva
-      T(200, () => this.showCaption('Quito siempre ha tenido una luz especial:\nvive en sus calles, sus montañas, su gente y su música.'));
-      T(5200, () => {
-        this.fadeCaption();
-        // 2. la ciudad se apaga progresivamente
+      // 1. Apagón inmediato sobre el mundo ordinario (0.2 - 1.5 s)
+      T(140, () => {
+        this.showCaption('El apagón silencia de golpe\nlas calles de Quito.');
         lay.windows.forEach((w, i) => {
-          const order = (i * 37) % 34;
-          this.time.delayedCall(order * 85, () => {
-            this.tweens.add({ targets: w.o, alpha: 0, duration: 420 });
+          const order = (i * 19) % lay.windows.length;
+          this.time.delayedCall(120 + order * 28, () => {
+            this.tweens.add({ targets: w.o, alpha: 0.04, duration: 280 });
           });
         });
         lay.faroles.forEach((f, i) => {
-          this.time.delayedCall(700 + i * 380, () => {
-            this.tweens.add({ targets: [f.halo, f.core], alpha: 0, duration: 500 });
-            window.AudioSys.blip(0, 'ok');
+          this.time.delayedCall(260 + i * 220, () => {
+            this.tweens.add({ targets: [f.halo, f.core], alpha: 0.02, duration: 320 });
           });
         });
         lay.sky.forEach((r, j) => {
-          this.tweens.add({ targets: r, fillColor: 0x070a16, duration: 2600, delay: j * 18 });
+          this.tweens.add({ targets: r, fillColor: 0x070a16, duration: 1300, delay: j * 10 });
         });
       });
-      T(7600, () => this.showCaption('Pero una noche, la oscuridad comenzó a devorarlo todo.'));
-      T(11800, () => {
-        this.fadeCaption();
-        this.tweens.add({ targets: lay.stars, alpha: 0.0, duration: 1500 });
-      });
-      T(12800, () => this.showCaption('Las luces desaparecieron y la ciudad perdió sus colores.'));
-      T(17000, () => {
-        this.fadeCaption();
-        this.tweens.add({ targets: lay.hero.root, alpha: 1, duration: 800 });
-        lay.hero.celebrate();
-        this.time.delayedCall(1200, () => lay.hero.root.scene.tweens.killTweensOf(lay.hero.body));
-      });
-      T(18400, () => {
-        // el tambor emite una pequeña luz
-        lay.hero.energy = 0.35;
-        window.AudioSys.light();
-        this.emitSpark(lay.hero.root.x, lay.hero.root.y - 62);
-      });
-      T(19400, () => this.showCaption('Aún queda una esperanza: el ritmo de un chulla quiteño\npuede despertar una energía que ningún apagón podrá apagar.'));
-      T(24500, () => {
-        this.fadeCaption();
-        this.showCaption('ES HORA DE RECUPERAR EL BRILLO DE QUITO.', 0xffe7b0, 18);
-        lay.hero.energy = 0.6;
-      });
-      T(27500, () => this.goMenu());
+
+      // 2. El bajo entra a 1.64 s: el jugador golpea D y F y ve encenderse ventanas
+      T(3600, () => this.showCaption('Tu tambor sigue el pulso:\ncada golpe despierta una ventana.'));
+
+      // 3. Llamado directo a la Plaza Grande
+      T(7500, () => this.showCaption('¡Enciende la Plaza Grande!', '#ffe7b0', 16));
+    }
+
+    update(time, delta) {
+      if (this.finished) return;
+      const dt = Math.min(delta / 1000, 0.05);
+      const st = window.AudioSys.time();
+      if (st != null && st >= 0 && this.track && !this.track.blocked && !this.track.error) {
+        if (st > this.introTime - 0.15) this.introTime = st;
+      } else {
+        this.introTime += dt;
+      }
+
+      if (this.lay && this.lay.hero && this.lay.hero.update) {
+        this.lay.hero.beatPeriod = this.introCfg.beatSec || 0.8;
+        this.lay.hero.update(dt, this.introTime);
+      }
+
+      const tNow = this.introTime;
+      const speed = (INTRO_HIT_Y - INTRO_SPAWN_Y) / INTRO_TRAVEL;
+      const nextCue = [0, 0];
+
+      for (let i = 0; i < this.notes.length; i++) {
+        const n = this.notes[i];
+        if (n.state === 0 && !n.obj && n.t - tNow <= INTRO_TRAVEL) {
+          this.spawnIntroNote(n);
+        }
+        if (n.state === 0) {
+          const rem = n.t - tNow;
+          if (rem >= -0.05 && rem <= 0.85) {
+            const p = 1 - Math.max(0, rem) / 0.85;
+            if (p > nextCue[n.c]) nextCue[n.c] = p;
+          }
+        }
+        const y = INTRO_HIT_Y - (n.t - tNow) * speed;
+        if (n.obj) {
+          n.obj.y = y;
+          if (n.glow) n.glow.y = y;
+        }
+        // fallo seguro en la intro: sin sonido de error ni castigo
+        if (n.state === 0 && tNow > n.t + INTRO_WIN) {
+          n.state = 2;
+          if (n.obj) {
+            this.tweens.add({
+              targets: [n.obj, n.glow].filter(Boolean),
+              alpha: 0, duration: 180,
+              onComplete: () => this.destroyIntroNote(n)
+            });
+          }
+        }
+      }
+
+      for (let c = 0; c < 2; c++) {
+        if (Math.abs(nextCue[c] - this._cue[c]) > 0.02) {
+          this._cue[c] = nextCue[c];
+          if (!this._press[c]) this.drawIntroPad(c);
+        }
+      }
+
+      if (tNow >= (this.introCfg.duration || 10.0)) {
+        this.finishIntro();
+      }
+    }
+
+    spawnIntroNote(n) {
+      const cx = INTRO_X[n.c];
+      const col = INTRO_COLS[n.c];
+      const speed = (INTRO_HIT_Y - INTRO_SPAWN_Y) / INTRO_TRAVEL;
+      const y = INTRO_HIT_Y - (n.t - this.introTime) * speed;
+      const glow = this.add.circle(cx, y, 25, col, 0.30).setDepth(5.0).setBlendMode('ADD');
+      const g = this.add.graphics();
+      g.fillStyle(col, 1);
+      g.fillRoundedRect(-26, -10, 52, 20, 8);
+      g.fillStyle(0xffffff, 0.85);
+      g.fillRoundedRect(-23, -7, 46, 5, 3);
+      g.lineStyle(1.5, 0xfff0c0, 0.7);
+      g.strokeRoundedRect(-26, -10, 52, 20, 8);
+      n.obj = this.add.container(cx, y, [g]).setDepth(5.2);
+      n.glow = glow;
     }
 
     emitSpark(x, y) {
@@ -253,49 +499,38 @@
 
     showCaption(text, color, size) {
       this.fadeCaption();
-      const y = 190;
+      const y = 104;
       this.caption = this.add.text(W / 2, y, text, {
         fontFamily: '"Trebuchet MS", sans-serif',
         fontSize: (size || 14) + 'px',
         color: typeof color === 'string' ? color : '#f2f6ff',
         align: 'center',
-        lineSpacing: 8,
-        wordWrap: { width: 320 }
+        lineSpacing: 6,
+        wordWrap: { width: 328 }
       }).setOrigin(0.5).setDepth(10).setAlpha(0);
       this.caption.setStroke('#04060e', 5);
-      this.tweens.add({ targets: this.caption, alpha: 1, y: y - 6, duration: 700, ease: 'Sine.easeOut' });
+      this.tweens.add({ targets: this.caption, alpha: 1, y: y - 4, duration: 500, ease: 'Sine.easeOut' });
     }
 
     fadeCaption() {
       if (this.caption) {
         const c = this.caption;
         this.caption = null;
-        this.tweens.add({ targets: c, alpha: 0, duration: 400, onComplete: () => c.destroy() });
+        this.tweens.add({ targets: c, alpha: 0, duration: 320, onComplete: () => c.destroy() });
       }
     }
 
-    next() {
-      // avanzar rápido: salta los temporizadores pendientes
-      if (this.finished) return;
-      if (this.timers && this.timers.length) {
-        // si quedan más de 2 avisos, acelera el resto
-        const pending = this.timers.filter(t => !t.hasDispatched);
-        if (pending.length > 2) {
-          pending.forEach(t => t.remove());
-          this.goMenu();
-          return;
-        }
-      }
-      this.goMenu();
-    }
-
-    goMenu() {
+    finishIntro() {
       if (this.finished) return;
       this.finished = true;
-      this.cameras.main.fadeOut(500, 4, 6, 14);
+      if (this.timers) this.timers.forEach(t => { if (t && !t.hasDispatched) t.remove(); });
+      window.AudioSys.stop(380);
+      this.cameras.main.fadeOut(420, 4, 6, 14);
       this.cameras.main.once('camerafadeoutcomplete', () => {
         window.Progreso.set('seenIntro', true);
-        this.scene.start('Menu');
+        // Regla de los 3 minutos: en el primer arranque entra directo a Plaza Grande
+        if (this.fromMenu) this.scene.start('Menu');
+        else this.scene.start('Juego', { level: 'chulla' });
       });
     }
   }
@@ -349,7 +584,7 @@
 
       const items = [
         { label: 'JUGAR', color: 0xf2b33d, act: () => this.scene.start('Mapa') },
-        { label: 'HISTORIA', color: 0x46e6ff, act: () => this.scene.start('Intro') },
+        { label: 'HISTORIA', color: 0x46e6ff, act: () => this.scene.start('Intro', { fromMenu: true }) },
         { label: 'NIVELES', color: 0x9b7bff, act: () => this.scene.start('Mapa') },
         { label: 'CONFIGURACIÓN', color: 0x1f9e7a, act: () => this.scene.start('Config') },
         { label: 'CRÉDITOS', color: 0xd62828, act: () => this.scene.start('Creditos') }
