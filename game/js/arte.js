@@ -146,7 +146,12 @@
       cat.fillStyle(PAL.oro, 1);
       cat.fillRect(x + 17, 166, 2, 10);
       cat.fillRect(x + 14, 169, 8, 2);
+      // contorno lunar para que el hito lejano se distinga aun a 0 % de luz
+      cat.lineStyle(1.2, 0x8fb0e6, 0.36);
+      cat.strokeEllipse(x + 18, 206, 28, 22);
     });
+    cat.lineStyle(1.2, 0x8fb0e6, 0.32);
+    cat.strokeTriangle(118, 300, 200, 236, 282, 300);
     // ventanas de la fachada
     P.windows.push({ g: cat, x: 164, y: 322, w: 10, h: 18, c: 0xffd27a });
     P.windows.push({ g: cat, x: 226, y: 322, w: 10, h: 18, c: 0xffd27a });

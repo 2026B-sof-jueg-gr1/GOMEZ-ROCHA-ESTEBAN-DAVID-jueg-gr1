@@ -35,6 +35,7 @@
   /* Cómo responde cada capa a la luz l (0 oscuro … 1 encendido). */
   const EST = {
     noche:     l => ({ opacity: +(0.82 * Math.pow(1 - l, 1.15)).toFixed(3) }),
+    silueta:   l => ({ opacity: +clamp(0.78 - l * 0.85, 0.14, 0.78).toFixed(3) }),
     alba:      l => ({ opacity: +(0.5 * l).toFixed(3) }),
     estrellas: l => ({ opacity: +clamp(1 - l * 1.7, 0, 1).toFixed(3) }),
     luces:     l => ({ opacity: +clamp((l - 0.08) * 1.9, 0, 1).toFixed(3) }),
@@ -81,10 +82,11 @@
     '</defs>';
   }
 
-  /** Cierra el panel: bruma cálida (alba) + noche + luces encima de la noche. */
-  function cierre(p, l, luces, luces2) {
+  /** Cierra el panel: bruma cálida (alba) + noche + silueta lunar + luces. */
+  function cierre(p, l, luces, luces2, silueta) {
     return G('alba', l, R(0, 380, 400, 420, 'url(#' + p + 'warm)')) +
       G('noche', l, R(0, 0, 400, 800, '#040716')) +
+      (silueta ? G('silueta', l, silueta) : '') +
       G('luces', l, luces) +
       G('luces2', l, luces2 || '');
   }
@@ -255,7 +257,13 @@
         E(x, 600, 26 * k, 40 * k, '#1d3a35') + E(x - 10 * k, 640, 20 * k, 30 * k, '#17302d') + E(x + 12 * k, 650, 18 * k, 26 * k, '#1d3a35');
     });
     s += R(0, 784, 400, 16, '#2c2a45');
-    s += cierre(p, l, luz, luz2);
+    // Hito lejano y línea guía del Teleférico visibles en penumbra desde l = 0
+    const silDer =
+      L('M150 432 L205 394 L240 388 L290 402 L330 442', '#9fb6e8', 1.2, ' opacity=".45"') +
+      L('M-10 540 L410 372', '#7d93c4', 1.2, ' opacity=".42"') +
+      '<circle cx="250" cy="478" r="13" fill="none" stroke="#ffd98a" stroke-width="1.3" opacity=".65"/>' +
+      C(250, 478, 28, 'url(#' + p + 'lamp)', ' opacity=".22"');
+    s += cierre(p, l, luz, luz2, silDer);
     return s;
   }
 
@@ -487,7 +495,19 @@
         P('M' + (x - 10) + ' 400 H' + (x + 10) + ' L' + (x + 6) + ' 376 H' + (x - 6) + 'Z', '#2d3446');
       luz += C(x, 389, 58, 'url(#' + p + 'lamp)') + P('M' + (x - 7) + ' 398 H' + (x + 7) + ' L' + (x + 4) + ' 380 H' + (x - 4) + 'Z', '#ffe29a');
     });
-    s += cierre(p, l, luz, luz2);
+    // Guía visual sin flechas: silueta lunar de cúpulas/cruces (hito lejano) y
+    // líneas de fuga del empedrado que apuntan hacia La Compañía y la Catedral.
+    const silCentro =
+      L('M-10 384 L30 352 L70 330 L110 300 L150 270 L190 244 L226 256 L262 282 L300 312 L340 338 L380 356 L410 366', '#7b96cf', 1.2, ' opacity=".42"') +
+      L('M36 396 Q46 380 56 396 M86 396 Q96 380 106 396', '#8dc2ba', 1.2, ' opacity=".55"') +
+      L('M210 404 Q231 366 252 404', '#f0cf7a', 1.5, ' opacity=".68"') +
+      L('M231 372 V360 M227 365 H235', '#ffe9a8', 1.4, ' opacity=".8"') +
+      L('M286 420 Q318 368 350 420', '#8dd4c8', 1.6, ' opacity=".72"') +
+      L('M318 372 V356 M313 362 H323', '#ffe9a8', 1.5, ' opacity=".88"') +
+      C(318, 362, 20, 'url(#' + p + 'lamp)', ' opacity=".26"') +
+      C(231, 365, 16, 'url(#' + p + 'lamp)', ' opacity=".22"') +
+      L('M42 600 L182 494 M146 600 L214 494 M254 600 L264 494 M358 600 L314 494', '#8aa2d6', 1.2, ' opacity=".34"');
+    s += cierre(p, l, luz, luz2, silCentro);
     return s;
   }
 
