@@ -3,271 +3,848 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#070b18" />
-  <meta name="description" content="Conoce la historia de El Último Chulla, una aventura de ritmo inspirada en los apagones de Quito." />
-  <title>El Último Chulla — Quito vuelve a brillar</title>
+  <meta name="theme-color" content="#050812" />
+  <title>El Último Chulla: El Resplandor de Quito — Juego de ritmo ecuatoriano</title>
+  <meta name="description" content="El Último Chulla: El Resplandor de Quito. Juego de ritmo arcade inspirado en los apagones de Quito y la música ecuatoriana. Toca D F J K al compás de El Chulla Quiteño y Jilguerito y devuelve la luz a la ciudad. Juega gratis en el navegador." />
+  <meta name="keywords" content="El Último Chulla, juego de ritmo, Quito, Ecuador, música ecuatoriana, El Chulla Quiteño, Jilguerito, Yarina, Phaser, juego web, arcade" />
+  <meta name="author" content="Esteban David Gómez Rocha" />
+  <meta name="robots" content="index, follow" />
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
   <link rel="stylesheet" href="presentacion.css" />
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="es_EC" />
+  <meta property="og:site_name" content="El Último Chulla" />
+  <meta property="og:title" content="El Último Chulla: El Resplandor de Quito" />
+  <meta property="og:description" content="Cuando la ciudad se apaga, el ritmo la despierta. Juego de ritmo arcade con música ecuatoriana: toca D F J K y enciende Quito nota a nota." />
+  <meta property="og:url" content="https://2026b-sof-jueg-gr1.github.io/GOMEZ-ROCHA-ESTEBAN-DAVID-jueg-gr1/" />
+  <meta property="og:image" content="assets/og-cover.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="El Último Chulla: pixel art de Quito de noche con un chulla tocando el tambor y carriles de ritmo." />
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="El Último Chulla: El Resplandor de Quito" />
+  <meta name="twitter:description" content="Juego de ritmo arcade con música ecuatoriana. Toca al compás y devuelve la luz a Quito." />
+  <meta name="twitter:image" content="assets/og-cover.png" />
 </head>
 <body>
-  <header class="site-header">
-    <a class="brand" href="#inicio" aria-label="El Último Chulla, inicio">
-      <span class="brand-mark" aria-hidden="true"></span>
-      <span>EL ÚLTIMO <b>CHULLA</b></span>
-    </a>
+  <a class="skip-link" href="#contenido">Saltar al contenido principal</a>
+  <div class="bg-fx" aria-hidden="true"></div>
 
-    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
-      <span class="sr-only">Abrir menú</span>
-      <span></span><span></span>
-    </button>
+  <!-- ============================ HEADER ============================ -->
+  <header class="site-header" id="top">
+    <div class="wrap header-inner">
+      <a class="brand" href="#inicio" aria-label="El Último Chulla, inicio">
+        <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M8 0h8v8h8v8h-8v8H8v-8H0V8h8z" fill="#f2b33d" />
+          <rect x="9" y="9" width="6" height="6" fill="#050812" />
+        </svg>
+        <span class="brand-text">EL ÚLTIMO <b>CHULLA</b></span>
+      </a>
 
-    <nav class="site-nav" id="site-nav" aria-label="Navegación principal">
-      <a href="#historia">Historia</a>
-      <a href="#recorrido">El recorrido</a>
-      <a href="#como-jugar">Cómo se juega</a>
-      <a href="#creditos">Créditos</a>
-      <a class="nav-play" href="mi-primer-juego/index.html">▶ <span>Jugar</span></a>
-    </nav>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
+        <span class="sr-only">Abrir menú</span>
+        <span class="burger" aria-hidden="true"></span>
+      </button>
+
+      <nav class="site-nav" id="site-nav" aria-label="Navegación principal">
+        <a href="#sobre">Sobre el juego</a>
+        <a href="#como-jugar">Cómo jugar</a>
+        <a href="#caracteristicas">Características</a>
+        <a href="#clasificacion">Clasificación</a>
+        <a href="#muro-de-honor">Muro de Honor</a>
+        <a class="nav-cta" href="./game/index.html">▶ <span>JUGAR</span></a>
+      </nav>
+    </div>
   </header>
 
-  <main>
+  <main id="contenido">
+    <!-- ============================ HERO ============================ -->
     <section class="hero" id="inicio" aria-labelledby="hero-title">
-      <div class="hero-grain" aria-hidden="true"></div>
-      <div class="hero-inner page-width">
+      <div class="hero-grid wrap">
         <div class="hero-copy">
-          <p class="eyebrow"><span></span> UNA AVENTURA DE RITMO NACIDA EN QUITO</p>
-          <h1 id="hero-title">Cuando la ciudad se apaga, <em>el ritmo la despierta.</em></h1>
+          <p class="eyebrow"><span class="blink" aria-hidden="true"></span> UNA AVENTURA DE RITMO NACIDA EN QUITO</p>
+          <h1 id="hero-title" class="hero-title">
+            <span class="t-top">EL ÚLTIMO</span>
+            <span class="t-main">CHULLA</span>
+            <span class="t-sub">EL RESPLANDOR DE QUITO</span>
+          </h1>
           <p class="hero-lede">
-            En una Quito cubierta por la oscuridad, el último Chulla sigue el compás
-            para recuperar la luz de sus calles.
+            Encarna al último Chulla, guardián del compás quiteño, y toca el ritmo de
+            canciones ecuatorianas para encender, nota a nota, la luz de Quito frente al apagón.
           </p>
           <div class="hero-actions">
-            <a class="button button-primary" href="mi-primer-juego/index.html"><span aria-hidden="true">▶</span> Jugar ahora</a>
-            <a class="button button-quiet" href="#historia">Descubre la historia <span aria-hidden="true">↓</span></a>
+            <a class="btn btn-primary btn-xl" href="./game/index.html">
+              <span class="btn-ico" aria-hidden="true">▶</span> JUGAR AHORA
+            </a>
+            <a class="btn btn-ghost" href="#sobre">CONOCE EL JUEGO <span aria-hidden="true">↓</span></a>
           </div>
-          <p class="hero-note">Una historia de memoria, música y luz. Hecha con cariño por y para Quito.</p>
+          <ul class="hero-chips" aria-label="Datos rápidos">
+            <li>2 niveles</li>
+            <li>Música ecuatoriana</li>
+            <li>Teclado + táctil</li>
+            <li>Gratis en el navegador</li>
+          </ul>
         </div>
 
+        <!-- Escena arcade: ciudad pixel art + carriles de ritmo -->
         <div class="hero-art" aria-hidden="true">
-          <div class="art-aura"></div>
-          <svg viewBox="0 0 760 520" role="presentation">
-            <defs>
-              <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0" stop-color="#111633" />
-                <stop offset=".62" stop-color="#172c52" />
-                <stop offset="1" stop-color="#17404b" />
-              </linearGradient>
-              <radialGradient id="moonlight">
-                <stop offset="0" stop-color="#ffe2a0" stop-opacity=".85" />
-                <stop offset="1" stop-color="#f2b33d" stop-opacity="0" />
-              </radialGradient>
-              <linearGradient id="citylight" x1="0" y1="0" x2="0" y2="1">
-                <stop stop-color="#f8d78c" stop-opacity=".88" />
-                <stop offset="1" stop-color="#f2b33d" stop-opacity=".1" />
-              </linearGradient>
-            </defs>
-            <ellipse cx="432" cy="275" rx="290" ry="210" fill="url(#moonlight)" opacity=".34" />
-            <circle cx="485" cy="113" r="37" fill="#ffe5ae" opacity=".8" />
-            <g fill="#e9d8b0" opacity=".8">
-              <circle cx="121" cy="92" r="2" /><circle cx="196" cy="154" r="2" />
-              <circle cx="302" cy="72" r="2.5" /><circle cx="612" cy="188" r="2" />
-              <circle cx="572" cy="76" r="1.8" /><circle cx="82" cy="210" r="1.7" />
-              <circle cx="367" cy="131" r="1.7" /><circle cx="678" cy="133" r="2" />
-            </g>
-            <path d="M0 347 112 260l73 50 106-128 113 130 72-66 109 88 78-49 97 82v153H0Z" fill="#182743" />
-            <path d="m0 386 123-58 95 39 106-69 119 83 92-41 111 53 114-35v162H0Z" fill="#101d32" />
-            <path d="M0 407c106-19 172-5 245 14 107 29 199-11 288-23 87-12 159 3 227 24v98H0Z" fill="#08111f" />
-            <g fill="#09121f" stroke="#23334a" stroke-width="2">
-              <path d="M44 342h73v117H44zM128 324h89v135h-89zM224 345h65v114h-65z" />
-              <path d="M292 306h87v153h-87zM386 331h62v128h-62zM457 318h95v141h-95z" />
-              <path d="M558 345h74v114h-74zM640 326h83v133h-83z" />
-              <path d="M304 306v-18l31-25 31 25v18M473 318v-17l31-24 31 24v17" />
-            </g>
-            <g fill="url(#citylight)">
-              <path d="M60 361h8v13h-8zm24 0h8v13h-8zm57-14h8v13h-8zm26 0h8v13h-8zm-83 35h8v13h-8zm67 2h8v13h-8z" />
-              <path d="M241 362h8v13h-8zm22 24h8v13h-8zm50-44h8v13h-8zm30 0h8v13h-8zm-24 34h8v13h-8z" />
-              <path d="M402 352h8v13h-8zm25 23h8v13h-8zm56-35h8v13h-8zm28 0h8v13h-8zm-55 45h8v13h-8z" />
-              <path d="M575 363h8v13h-8zm27 23h8v13h-8zm58-42h8v13h-8zm26 0h8v13h-8zm-45 44h8v13h-8z" />
-            </g>
-            <path d="M0 459h760v61H0z" fill="#070d18" />
-            <path d="M0 474c128-10 211 11 333 1 152-12 267-9 427 4" fill="none" stroke="#f2b33d" stroke-opacity=".23" stroke-width="2" />
-          </svg>
-          <div class="art-caption"><span class="caption-dot"></span> CENTRO HISTÓRICO · QUITO</div>
-        </div>
-      </div>
-      <a class="scroll-cue" href="#historia"><span></span> DESLIZA PARA CONOCER LA HISTORIA</a>
-    </section>
+          <div class="cabinet">
+            <div class="cabinet-bar">
+              <span class="dot red"></span><span class="dot gold"></span><span class="dot cyan"></span>
+              <span class="cabinet-title">QUITO · ARCADE · 01</span>
+            </div>
+            <div class="screen">
+              <svg class="city" viewBox="0 0 640 480" preserveAspectRatio="xMidYMid slice" focusable="false">
+                <defs>
+                  <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" stop-color="#050916" />
+                    <stop offset=".55" stop-color="#101a36" />
+                    <stop offset="1" stop-color="#2a1e42" />
+                  </linearGradient>
+                  <radialGradient id="moonGlow">
+                    <stop offset="0" stop-color="#ffe7b0" stop-opacity=".5" />
+                    <stop offset="1" stop-color="#ffe7b0" stop-opacity="0" />
+                  </radialGradient>
+                  <radialGradient id="warmGlow">
+                    <stop offset="0" stop-color="#f2b33d" stop-opacity=".45" />
+                    <stop offset="1" stop-color="#f2b33d" stop-opacity="0" />
+                  </radialGradient>
+                  <linearGradient id="ground" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" stop-color="#070b18" />
+                    <stop offset="1" stop-color="#02040a" />
+                  </linearGradient>
+                </defs>
 
-    <section class="story-section section page-width" id="historia" aria-labelledby="story-title">
-      <div class="story-intro">
-        <p class="eyebrow">01 / LA HISTORIA</p>
-        <h2 id="story-title">Una ciudad en silencio.<br /><em>Un pulso que no se rinde.</em></h2>
-      </div>
-      <div class="story-copy">
-        <p>
-          Cuando los apagones cubren Quito, las calles familiares quedan a oscuras.
-          Las ventanas se apagan, el Centro Histórico guarda silencio y el horizonte
-          parece más lejano.
-        </p>
-        <p>
-          Entonces despierta el último Chulla, guardián de la memoria y del compás
-          de la ciudad. Con su tambor y las canciones que aún viven en Quito, emprende
-          un viaje para reunir dos fragmentos de luz.
-        </p>
-        <p>
-          Desde la Plaza Grande hasta los Andes, cada nota acertada enciende una
-          ventana, un farol, un recuerdo. La luz vuelve poco a poco: golpe tras golpe,
-          entre todos.
-        </p>
-        <div class="story-quote">
-          <span aria-hidden="true">“</span>
-          <p>Mientras alguien recuerde la canción, Quito no estará completamente a oscuras.</p>
-        </div>
-      </div>
-    </section>
+                <rect width="640" height="480" fill="url(#sky)" />
 
-    <section class="journey-section section" id="recorrido" aria-labelledby="journey-title">
-      <div class="page-width">
-        <div class="section-heading">
-          <div>
-            <p class="eyebrow">02 / EL RECORRIDO</p>
-            <h2 id="journey-title">Dos paisajes.<br /><em>Una misma esperanza.</em></h2>
+                <!-- estrellas pixel -->
+                <g fill="#ffe7b0">
+                  <rect x="34" y="38" width="3" height="3" class="tw" style="--i:1" />
+                  <rect x="88" y="72" width="2" height="2" class="tw" style="--i:4" />
+                  <rect x="150" y="30" width="3" height="3" class="tw" style="--i:7" />
+                  <rect x="212" y="64" width="2" height="2" class="tw" style="--i:2" />
+                  <rect x="262" y="26" width="2" height="2" class="tw" style="--i:9" />
+                  <rect x="318" y="58" width="3" height="3" class="tw" style="--i:5" />
+                  <rect x="372" y="34" width="2" height="2" class="tw" style="--i:3" />
+                  <rect x="420" y="86" width="2" height="2" class="tw" style="--i:8" />
+                  <rect x="454" y="42" width="3" height="3" class="tw" style="--i:6" />
+                  <rect x="590" y="36" width="2" height="2" class="tw" style="--i:1" />
+                  <rect x="614" y="110" width="2" height="2" class="tw" style="--i:5" />
+                  <rect x="54" y="118" width="2" height="2" class="tw" style="--i:3" />
+                  <rect x="240" y="120" width="2" height="2" class="tw" style="--i:8" />
+                  <rect x="340" y="132" width="2" height="2" class="tw" style="--i:4" />
+                  <rect x="408" y="150" width="2" height="2" class="tw" style="--i:7" />
+                </g>
+
+                <!-- luna pixel -->
+                <circle cx="506" cy="96" r="78" fill="url(#moonGlow)" />
+                <g fill="#ffe7b0" transform="translate(506 96)" shape-rendering="crispEdges">
+                  <rect x="-12" y="-40" width="24" height="8" />
+                  <rect x="-20" y="-32" width="40" height="8" />
+                  <rect x="-24" y="-24" width="48" height="8" />
+                  <rect x="-28" y="-16" width="56" height="8" />
+                  <rect x="-32" y="-8" width="64" height="8" />
+                  <rect x="-32" y="0" width="64" height="8" />
+                  <rect x="-32" y="8" width="64" height="8" />
+                  <rect x="-28" y="16" width="56" height="8" />
+                  <rect x="-24" y="24" width="48" height="8" />
+                  <rect x="-20" y="32" width="40" height="8" />
+                  <rect x="-12" y="40" width="24" height="8" />
+                  <rect x="-14" y="-14" width="12" height="10" fill="#e8c98c" />
+                  <rect x="10" y="6" width="14" height="10" fill="#e8c98c" />
+                  <rect x="-2" y="18" width="8" height="8" fill="#e8c98c" />
+                </g>
+
+                <!-- montañas escalonadas -->
+                <path d="M0 340V300h56v-16h40v-16h40v-16h32v16h40v16h48v16h64v34z" fill="#13223f" />
+                <path d="M300 340v-48h52v-24h40v-24h40v24h40v16h48v16h60v-16h60v40z" fill="#0f1b34" />
+
+                <!-- relámpago pixel -->
+                <g class="bolt" fill="#46e6ff">
+                  <path d="M92 58h18l-10 24h14l-24 38 8-28H84z" />
+                </g>
+
+                <!-- ciudad -->
+                <g fill="#0a1224">
+                  <rect x="20" y="332" width="60" height="90" />
+                  <rect x="84" y="352" width="48" height="70" />
+                  <rect x="160" y="352" width="72" height="70" />
+                  <rect x="238" y="342" width="54" height="80" />
+                  <rect x="300" y="324" width="44" height="98" />
+                  <rect x="350" y="350" width="52" height="72" />
+                </g>
+                <!-- Basílica: torres y cúpulas -->
+                <g fill="#0b1428">
+                  <rect x="136" y="318" width="24" height="104" />
+                  <rect x="140" y="302" width="16" height="16" />
+                  <rect x="146" y="288" width="6" height="14" />
+                  <rect x="180" y="300" width="22" height="122" />
+                  <rect x="176" y="288" width="30" height="12" />
+                  <rect x="184" y="276" width="14" height="12" />
+                  <rect x="188" y="264" width="6" height="12" />
+                  <rect x="208" y="312" width="20" height="110" />
+                  <rect x="204" y="300" width="28" height="12" />
+                  <rect x="210" y="290" width="16" height="10" />
+                  <rect x="215" y="278" width="6" height="12" />
+                </g>
+                <!-- Panecillo -->
+                <g fill="#0c152a">
+                  <rect x="470" y="402" width="170" height="20" />
+                  <rect x="486" y="386" width="150" height="16" />
+                  <rect x="506" y="370" width="120" height="16" />
+                  <rect x="530" y="354" width="80" height="16" />
+                  <rect x="552" y="338" width="40" height="16" />
+                </g>
+                <!-- Virgen del Panecillo -->
+                <g fill="#cbd5e1">
+                  <rect x="562" y="326" width="20" height="12" />
+                  <rect x="566" y="302" width="12" height="24" />
+                  <rect x="556" y="302" width="8" height="12" />
+                  <rect x="580" y="302" width="8" height="12" />
+                  <rect x="568" y="294" width="8" height="8" />
+                </g>
+
+                <!-- ventanas encendidas -->
+                <g fill="#f2b33d" class="wins">
+                  <rect x="30" y="344" width="6" height="8" /><rect x="44" y="344" width="6" height="8" />
+                  <rect x="58" y="360" width="6" height="8" /><rect x="30" y="376" width="6" height="8" />
+                  <rect x="94" y="364" width="6" height="8" /><rect x="110" y="364" width="6" height="8" />
+                  <rect x="94" y="384" width="6" height="8" />
+                  <rect x="142" y="332" width="6" height="8" /><rect x="148" y="360" width="6" height="8" />
+                  <rect x="186" y="320" width="6" height="8" /><rect x="192" y="350" width="8" height="10" />
+                  <rect x="214" y="332" width="6" height="8" /><rect x="214" y="360" width="6" height="8" />
+                  <rect x="170" y="372" width="6" height="8" /><rect x="196" y="384" width="6" height="8" />
+                  <rect x="248" y="354" width="6" height="8" /><rect x="264" y="354" width="6" height="8" />
+                  <rect x="248" y="376" width="6" height="8" /><rect x="272" y="376" width="6" height="8" />
+                  <rect x="310" y="338" width="6" height="8" /><rect x="324" y="338" width="6" height="8" />
+                  <rect x="310" y="362" width="6" height="8" /><rect x="324" y="386" width="6" height="8" />
+                  <rect x="360" y="364" width="6" height="8" /><rect x="378" y="364" width="6" height="8" />
+                  <rect x="360" y="386" width="6" height="8" />
+                </g>
+                <g fill="#ff6b8a" opacity=".75">
+                  <rect x="108" y="384" width="6" height="8" /><rect x="326" y="362" width="6" height="8" />
+                  <rect x="390" y="386" width="6" height="8" /><rect x="62" y="384" width="6" height="8" />
+                </g>
+                <g fill="#46e6ff" opacity=".65">
+                  <rect x="234" y="354" width="6" height="8" /><rect x="338" y="386" width="6" height="8" />
+                </g>
+
+                <!-- resplandor cálido de la ciudad -->
+                <ellipse cx="250" cy="426" rx="230" ry="34" fill="url(#warmGlow)" />
+
+                <!-- suelo -->
+                <rect x="0" y="420" width="640" height="60" fill="url(#ground)" />
+                <rect x="0" y="424" width="640" height="2" fill="#f2b33d" opacity=".22" />
+
+                <!-- Chulla pixel -->
+                <g shape-rendering="crispEdges">
+                  <!-- piernas y zapatos -->
+                  <rect x="78" y="442" width="8" height="26" fill="#0b1224" />
+                  <rect x="94" y="442" width="8" height="26" fill="#0b1224" />
+                  <rect x="72" y="466" width="16" height="6" fill="#02040a" />
+                  <rect x="92" y="466" width="16" height="6" fill="#02040a" />
+                  <!-- poncho -->
+                  <rect x="78" y="380" width="24" height="8" fill="#22386b" />
+                  <rect x="70" y="388" width="40" height="24" fill="#22386b" />
+                  <rect x="74" y="412" width="32" height="32" fill="#1b2c56" />
+                  <rect x="70" y="404" width="40" height="4" fill="#f2b33d" />
+                  <rect x="74" y="432" width="32" height="4" fill="#f2b33d" />
+                  <!-- bufanda -->
+                  <rect x="76" y="380" width="28" height="8" fill="#d62828" />
+                  <rect x="98" y="386" width="6" height="20" fill="#d62828" />
+                  <!-- cabeza -->
+                  <rect x="80" y="356" width="20" height="20" fill="#f2c9a5" />
+                  <rect x="92" y="364" width="4" height="4" fill="#0b1224" />
+                  <!-- sombrero -->
+                  <rect x="70" y="352" width="40" height="6" fill="#0b1224" />
+                  <rect x="78" y="336" width="24" height="16" fill="#0b1224" />
+                  <rect x="78" y="346" width="24" height="4" fill="#f2b33d" />
+                  <!-- brazo y baqueta -->
+                  <rect x="62" y="394" width="12" height="10" fill="#22386b" />
+                  <rect x="58" y="404" width="8" height="8" fill="#f2c9a5" />
+                  <rect x="108" y="386" width="4" height="26" fill="#ffe7b0" transform="rotate(22 110 399)" />
+                  <!-- tambor -->
+                  <rect x="84" y="406" width="30" height="4" fill="#f2b33d" />
+                  <rect x="86" y="410" width="26" height="20" fill="#7a1f1f" />
+                  <rect x="84" y="430" width="30" height="4" fill="#f2b33d" />
+                  <rect x="98" y="410" width="2" height="20" fill="#f2b33d" opacity=".6" />
+                  <rect x="86" y="418" width="26" height="2" fill="#f2b33d" opacity=".6" />
+                </g>
+
+                <!-- chispas de luz -->
+                <g fill="#ffe7b0" class="sparks">
+                  <rect x="126" y="376" width="4" height="4" />
+                  <rect x="134" y="392" width="3" height="3" />
+                  <rect x="118" y="368" width="3" height="3" />
+                </g>
+              </svg>
+
+              <!-- HUD superpuesto -->
+              <div class="screen-hud">
+                <span class="hud-luz">LUZ <i class="bar"><b></b></i> 68%</span>
+                <span class="hud-score">12 480</span>
+              </div>
+
+              <!-- carriles de ritmo -->
+              <div class="lanes">
+                <div class="lane" style="--c:#ff6b8a">
+                  <span class="note" style="--d:0s"></span>
+                  <span class="note" style="--d:1.9s"></span>
+                  <span class="key">D</span>
+                </div>
+                <div class="lane" style="--c:#f2b33d">
+                  <span class="note" style="--d:.7s"></span>
+                  <span class="note" style="--d:2.5s"></span>
+                  <span class="key">F</span>
+                </div>
+                <div class="lane" style="--c:#46e6ff">
+                  <span class="note" style="--d:1.2s"></span>
+                  <span class="note" style="--d:3s"></span>
+                  <span class="key">J</span>
+                </div>
+                <div class="lane" style="--c:#9b7bff">
+                  <span class="note" style="--d:.35s"></span>
+                  <span class="note" style="--d:2.1s"></span>
+                  <span class="key">K</span>
+                </div>
+                <div class="hit-line"></div>
+              </div>
+              <div class="screen-scan"></div>
+            </div>
+            <div class="cabinet-foot">
+              <span>◀ ▶</span>
+              <span class="cabinet-quote">“MIENTRAS ALGUIEN RECUERDE LA CANCIÓN, QUITO NO ESTARÁ A OSCURAS”</span>
+              <span>♪</span>
+            </div>
           </div>
-          <p>Avanza al ritmo de la música y devuelve el brillo a cada rincón del viaje.</p>
+        </div>
+      </div>
+
+      <a class="scroll-cue" href="#sobre">
+        <span class="cue-arrow" aria-hidden="true">▼</span> DESLIZA · LA CIUDAD TE ESPERA
+      </a>
+    </section>
+
+    <!-- ============================ 01 SOBRE EL JUEGO ============================ -->
+    <section class="section" id="sobre" aria-labelledby="sobre-title">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="kicker">01 // SOBRE EL JUEGO</p>
+          <h2 id="sobre-title">UNA CIUDAD EN SILENCIO.<br /><em>UN PULSO QUE NO SE RINDE.</em></h2>
+          <p class="section-lead">
+            El Último Chulla es un juego de ritmo arcade para el navegador: dos canciones
+            ecuatorianas, cuatro carriles y una ciudad entera que vuelve a encenderse con cada
+            nota acertada.
+          </p>
         </div>
 
-        <div class="level-grid">
-          <article class="level-card level-plaza">
-            <div class="level-art">
-              <span class="level-number">MISIÓN 01</span>
-              <svg viewBox="0 0 560 220" aria-hidden="true">
-                <path d="M0 167 78 136l61 20 73-58 61 43 63-24 77 48 78-31 69 20v66H0Z" fill="#172743" />
-                <path d="M0 186h560v34H0z" fill="#0b1422" />
-                <g fill="#0b1422" stroke="#30405a" stroke-width="2">
-                  <path d="M24 111h89v75H24zM124 92h96v94h-96zM232 116h77v70h-77zM323 95h106v91H323zM443 112h93v74h-93z" />
-                  <path d="M136 92V76l36-23 36 23v16M336 95V78l40-25 40 25v17" />
-                </g>
-                <g fill="#f2b33d" opacity=".8">
-                  <path d="M42 129h8v13h-8zm25 0h8v13h-8zm73-19h8v13h-8zm27 0h8v13h-8zm-34 40h8v13h-8zm123-20h8v13h-8zm106-22h8v13h-8zm28 0h8v13h-8zm-57 43h8v13h-8zm117-30h8v13h-8zm25 0h8v13h-8z" />
-                </g>
-                <circle cx="376" cy="47" r="20" fill="#ffe2a0" opacity=".86" />
-              </svg>
-            </div>
-            <div class="level-copy">
-              <p class="level-kicker">EL CHULLA QUITEÑO</p>
-              <h3>La Plaza Grande</h3>
-              <p>El primer compás despierta las ventanas, los faroles y las cúpulas del Centro Histórico.</p>
-              <span class="level-tag"><span></span> PRIMER FRAGMENTO DE LUZ</span>
-            </div>
+        <div class="about-grid">
+          <article class="card">
+            <span class="card-num">A</span>
+            <h3>Concepto</h3>
+            <p>
+              Un juego de ritmo de un solo jugador en el que el jugador toca cuatro carriles al
+              compás de música ecuatoriana. Las notas no caen al azar: se derivan de las
+              grabaciones reales y se anclan a los golpes de batería de cada canción.
+            </p>
           </article>
+          <article class="card">
+            <span class="card-num">B</span>
+            <h3>Historia</h3>
+            <p>
+              Cuando los apagones cubren Quito, las calles quedan a oscuras y la ciudad pierde
+              sus colores. Despierta entonces el último Chulla, guardián simbólico de la memoria
+              y del compás, con su tambor y las canciones que aún viven en la ciudad.
+            </p>
+          </article>
+          <article class="card">
+            <span class="card-num">C</span>
+            <h3>Objetivo</h3>
+            <p>
+              Recuperar los dos fragmentos de luz: la Plaza Grande y el Quito Andino. Para ganar
+              cada nivel hay que terminar la canción con al menos <b>40 % de precisión</b> y
+              <b>40 % de luz</b>. Completar el primero desbloquea el segundo.
+            </p>
+          </article>
+          <article class="card">
+            <span class="card-num">D</span>
+            <h3>Contexto cultural</h3>
+            <p>
+              El Centro Histórico, la Basílica, el Panecillo, la Cruz Loma y el chulla de
+              sombrero y bufanda son el paisaje. «El Chulla Quiteño» y «Jilguerito» (Yarina) son
+              la banda sonora. El chakana y el tejido andino acompañan la interfaz.
+            </p>
+          </article>
+        </div>
 
-          <article class="level-card level-andes">
-            <div class="level-art">
-              <span class="level-number">MISIÓN 02</span>
-              <svg viewBox="0 0 560 220" aria-hidden="true">
-                <circle cx="420" cy="55" r="27" fill="#c6e8ed" opacity=".75" />
-                <path d="m0 183 97-96 61 51 115-115 91 103 83-65 113 104v55H0Z" fill="#27315a" />
-                <path d="m195 98 78-75 63 72-40-18-27 21-26-16-30 23z" fill="#b7c8d8" opacity=".77" />
-                <path d="M0 184c104-27 163-4 239 12 96 20 196-5 321-17v41H0Z" fill="#0b1725" />
-                <path d="M0 199h560v21H0z" fill="#09111e" />
-                <g fill="#f2b33d" opacity=".77">
-                  <circle cx="43" cy="172" r="3" /><circle cx="76" cy="161" r="2.5" />
-                  <circle cx="122" cy="181" r="3" /><circle cx="184" cy="169" r="2.4" />
-                  <circle cx="378" cy="177" r="3" /><circle cx="442" cy="165" r="2.3" />
-                  <circle cx="501" cy="182" r="3" />
-                </g>
-                <path d="M286 146v-39m-9 15h18m-14-15 5-11 5 11" fill="none" stroke="#d7dfee" stroke-width="3" stroke-linecap="round" />
-              </svg>
+        <blockquote class="quote">
+          <span class="quote-mark" aria-hidden="true">“</span>
+          <p>Mientras alguien recuerde la canción, Quito no estará completamente a oscuras.</p>
+          <cite>— El Último Chulla</cite>
+        </blockquote>
+
+        <div class="specs" role="group" aria-label="Ficha técnica">
+          <div><span>Nombre</span><b>El Último Chulla: El Resplandor de Quito</b></div>
+          <div><span>Género</span><b>Ritmo arcade · narrativo</b></div>
+          <div><span>Plataforma</span><b>Navegador (HTML5)</b></div>
+          <div><span>Motor</span><b>Phaser 3.80.1</b></div>
+          <div><span>Niveles</span><b>2 · Plaza Grande y Quito Andino</b></div>
+          <div><span>Duración</span><b>72 s + 90 s de música</b></div>
+          <div><span>Modo</span><b>Un jugador</b></div>
+          <div><span>Público</span><b>Familiar · ESRB E · PEGI 3</b></div>
+        </div>
+
+        <p class="note">
+          <b>Nota:</b> la historia es una ficción inspirada en los apagones que ha vivido Quito;
+          no es un relato documental. La oscuridad es una fuerza narrativa, no un enemigo con
+          combate ni colisiones.
+        </p>
+      </div>
+    </section>
+
+    <!-- ============================ 02 CÓMO JUGAR ============================ -->
+    <section class="section section-alt" id="como-jugar" aria-labelledby="jugar-title">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="kicker">02 // CÓMO JUGAR</p>
+          <h2 id="jugar-title">CUATRO CARRILES.<br /><em>CUATRO TECLAS. UNA CIUDAD.</em></h2>
+          <p class="section-lead">
+            Las notas bajan por cuatro carriles. Pulsa cuando crucen la línea de golpe y sigue
+            la canción. Todo lo que necesitas saber cabe en tres pasos.
+          </p>
+        </div>
+
+        <ol class="steps">
+          <li class="step">
+            <span class="step-num">01</span>
+            <div class="step-icon" aria-hidden="true">♪</div>
+            <h3>Escucha</h3>
+            <p>
+              Entra al juego y pulsa <b>ENTRAR</b>. La música empieza tras tu primera interacción
+              (los navegadores no permiten audio automático). Si usas auriculares, mejor.
+            </p>
+          </li>
+          <li class="step">
+            <span class="step-num">02</span>
+            <div class="step-icon lanes-mini" aria-hidden="true"><i>D</i><i>F</i><i>J</i><i>K</i></div>
+            <h3>Sigue las notas</h3>
+            <p>
+              En computadora pulsa <b>D · F · J · K</b> de izquierda a derecha. En celular o
+              tableta, toca el carril correspondiente. En el nivel 2, las notas sostenidas se
+              mantienen pulsadas hasta el final de su cola.
+            </p>
+          </li>
+          <li class="step">
+            <span class="step-num">03</span>
+            <div class="step-icon" aria-hidden="true">✦</div>
+            <h3>Enciende Quito</h3>
+            <p>
+              Los aciertos suman puntaje, combo y <b>luz</b>; los fallos rompen la racha y apagan
+              la ciudad. Termina con 40 % de precisión y 40 % de luz para obtener el fragmento
+              de luz y avanzar.
+            </p>
+          </li>
+        </ol>
+
+        <div class="play-grid">
+          <div class="controls-panel">
+            <h3 class="panel-title">CONTROLES REALES</h3>
+            <div class="table-scroll">
+              <table class="controls-table">
+                <caption class="sr-only">Controles del juego en teclado y pantalla táctil</caption>
+                <thead>
+                  <tr><th scope="col">Acción</th><th scope="col">Teclado</th><th scope="col">Pantalla táctil</th></tr>
+                </thead>
+                <tbody>
+                  <tr><th scope="row">Pulsar un carril</th><td><kbd>D</kbd> <kbd>F</kbd> <kbd>J</kbd> <kbd>K</kbd></td><td>Toca el carril</td></tr>
+                  <tr><th scope="row">Mantener nota sostenida</th><td>Mantén la tecla del carril</td><td>Mantén pulsado el carril</td></tr>
+                  <tr><th scope="row">Pausar / continuar</th><td><kbd>P</kbd></td><td>Botón <b>| |</b></td></tr>
+                  <tr><th scope="row">Cerrar pausa</th><td><kbd>Esc</kbd></td><td>Botón <b>CONTINUAR</b></td></tr>
+                  <tr><th scope="row">Reiniciar nivel</th><td><kbd>R</kbd></td><td><b>REINICIAR</b> en pausa o resultados</td></tr>
+                  <tr><th scope="row">Silenciar</th><td><kbd>M</kbd></td><td>Botón <b>♪</b></td></tr>
+                  <tr><th scope="row">Avanzar o saltar la intro</th><td><kbd>Espacio</kbd> / <kbd>Enter</kbd></td><td>Toca la pantalla o <b>SALTAR</b></td></tr>
+                  <tr><th scope="row">Entrar al mapa desde el menú</th><td><kbd>Enter</kbd></td><td>Botón <b>JUGAR</b></td></tr>
+                  <tr><th scope="row">Continuar tras resultados</th><td><kbd>Espacio</kbd></td><td>Botón <b>CONTINUAR / SEGUIR</b></td></tr>
+                </tbody>
+              </table>
             </div>
-            <div class="level-copy">
-              <p class="level-kicker">JILGUERITO · YARINA</p>
-              <h3>Quito Andino</h3>
-              <p>La melodía sube hacia el Panecillo y las montañas. Completa la primera misión para abrir este camino.</p>
-              <span class="level-tag level-tag-blue"><span></span> SEGUNDO FRAGMENTO DE LUZ</span>
+            <p class="fine">
+              El nivel <b>Plaza Grande</b> está disponible desde el inicio. Al completarlo se
+              desbloquea <b>Quito Andino</b>. Los récords y ajustes se guardan solo en tu navegador.
+            </p>
+          </div>
+
+          <div class="demo-panel">
+            <h3 class="panel-title">PRUEBA EL COMPÁS</h3>
+            <p class="demo-desc">
+              Pulsa <kbd>D</kbd> <kbd>F</kbd> <kbd>J</kbd> <kbd>K</kbd> en tu teclado o toca los
+              carriles. Cada tecla enciende su carril y suena una nota.
+            </p>
+            <div class="demo-lanes" id="demo-lanes" role="group" aria-label="Demostración de carriles">
+              <button class="demo-pad" type="button" data-col="0" style="--c:#ff6b8a" aria-label="Carril D"><span class="pad-glow"></span><span class="pad-key">D</span></button>
+              <button class="demo-pad" type="button" data-col="1" style="--c:#f2b33d" aria-label="Carril F"><span class="pad-glow"></span><span class="pad-key">F</span></button>
+              <button class="demo-pad" type="button" data-col="2" style="--c:#46e6ff" aria-label="Carril J"><span class="pad-glow"></span><span class="pad-key">J</span></button>
+              <button class="demo-pad" type="button" data-col="3" style="--c:#9b7bff" aria-label="Carril K"><span class="pad-glow"></span><span class="pad-key">K</span></button>
             </div>
+            <p class="fine">Demostración de la landing. El juego real tiene música, notas, puntaje y ciudad.</p>
+            <a class="btn btn-primary btn-block" href="./game/index.html"><span class="btn-ico" aria-hidden="true">▶</span> PROBAR EL JUEGO COMPLETO</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================ 03 CARACTERÍSTICAS ============================ -->
+    <section class="section" id="caracteristicas" aria-labelledby="feat-title">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="kicker">03 // CARACTERÍSTICAS</p>
+          <h2 id="feat-title">RITMO MEDIDO.<br /><em>LUZ QUE RESPONDE.</em></h2>
+          <p class="section-lead">
+            Todo lo que ves y oyes está implementado en el juego: sin funciones de relleno ni
+            promesas que el código no cumpla.
+          </p>
+        </div>
+
+        <div class="feat-grid">
+          <article class="feat">
+            <span class="feat-ico" aria-hidden="true">♫</span>
+            <h3>Ritmo medido del audio real</h3>
+            <p>
+              Los patrones se generaron analizando las grabaciones: <b>134.2 BPM</b> en «El Chulla
+              Quiteño» y <b>110 BPM</b> en «Jilguerito». Cada nota se ancla al golpe de batería
+              más cercano (bombo, caja o hi-hat).
+            </p>
+          </article>
+          <article class="feat">
+            <span class="feat-ico" aria-hidden="true">▦</span>
+            <h3>Dos niveles, dos paisajes</h3>
+            <p>
+              <b>Plaza Grande</b> — «El Chulla Quiteño» (72 s, 139 notas) y <b>Quito Andino</b> —
+              «Jilguerito» (90 s, 120 notas, 21 de ellas sostenidas). Cada uno con su propio
+              escenario, paleta y dificultad.
+            </p>
+          </article>
+          <article class="feat">
+            <span class="feat-ico" aria-hidden="true">🇪🇨</span>
+            <h3>Música ecuatoriana</h3>
+            <p>
+              «El Chulla Quiteño» y «Jilguerito» (Yarina) no son un fondo: son el reloj del
+              juego. La atribución aparece en los créditos del juego y en el Muro de Honor.
+            </p>
+          </article>
+          <article class="feat">
+            <span class="feat-ico" aria-hidden="true">◎</span>
+            <h3>Precisión con ventanas por nota</h3>
+            <p>
+              Cada pulsación se juzga como <b>PERFECTO</b>, <b>BIEN</b> u <b>OK</b> según su
+              cercanía al golpe. Las notas sostenidas exigen mantener el carril; soltar antes
+              las corta.
+            </p>
+          </article>
+          <article class="feat">
+            <span class="feat-ico" aria-hidden="true">★</span>
+            <h3>Puntaje, combo y rangos</h3>
+            <p>
+              El multiplicador sube de ×1 a ×4 con la racha. Al terminar obtienes un rango:
+              desde <b>DESAFINADO</b> hasta <b>GUARDIÁN DE LA LUZ</b>, con precisión, aciertos,
+              fallos y porcentaje de ciudad iluminada.
+            </p>
+          </article>
+          <article class="feat">
+            <span class="feat-ico" aria-hidden="true">✦</span>
+            <h3>Una ciudad que responde</h3>
+            <p>
+              La barra de <b>LUZ</b>, las ventanas, los faroles, el paisaje y las partículas
+              reaccionan a tu desempeño. No hay vidas ni muerte súbita: fallas, pierdes combo y
+              vuelves a intentarlo.
+            </p>
           </article>
         </div>
       </div>
     </section>
 
-    <section class="play-section section page-width" id="como-jugar" aria-labelledby="play-title">
-      <div class="play-heading">
-        <p class="eyebrow">03 / CÓMO SE JUEGA</p>
-        <h2 id="play-title">Escucha el compás.<br /><em>Haz que vuelva la luz.</em></h2>
-        <p>Las notas bajan por cuatro carriles. Pulsa cuando lleguen a la línea y sigue la canción.</p>
-      </div>
-      <div class="steps">
-        <article class="step">
-          <span class="step-index">01</span>
-          <div class="step-icon" aria-hidden="true">♫</div>
-          <h3>Escucha</h3>
-          <p>Entra al juego y toca la pantalla para activar el sonido.</p>
-        </article>
-        <article class="step">
-          <span class="step-index">02</span>
-          <div class="step-icon lanes-icon" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-          <h3>Sigue las notas</h3>
-          <p>En computadora usa <b>D · F · J · K</b>. En celular, toca el carril correspondiente.</p>
-        </article>
-        <article class="step">
-          <span class="step-index">03</span>
-          <div class="step-icon" aria-hidden="true">✦</div>
-          <h3>Enciende Quito</h3>
-          <p>Acertar al ritmo suma luz y te acerca al siguiente fragmento.</p>
-        </article>
+    <!-- ============================ 04 CLASIFICACIÓN ============================ -->
+    <section class="section section-alt" id="clasificacion" aria-labelledby="rating-title">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="kicker">04 // CLASIFICACIÓN DE AUDIENCIA</p>
+          <h2 id="rating-title">PARA TODA LA FAMILIA.<br /><em>RITMO SIN SOBRESALTOS.</em></h2>
+          <p class="section-lead">
+            Clasificación <b>orientativa</b> propuesta por el equipo a partir del contenido real
+            del juego. No es una certificación oficial de ESRB ni de PEGI.
+          </p>
+        </div>
+
+        <div class="rating-grid">
+          <article class="rating-card">
+            <div class="rating-badge esrb" aria-label="ESRB E, Everyone">
+              <span class="badge-letter">E</span>
+              <span class="badge-sub">EVERYONE</span>
+            </div>
+            <div>
+              <h3>ESRB · E (Everyone)</h3>
+              <p class="rating-age">Todas las edades</p>
+              <p>
+                Sin violencia, sin sangre, sin lenguaje ofensivo, sin contenido sexual, sin
+                drogas ni apuestas. No hay compras ni interacción en línea.
+              </p>
+              <p class="descriptor"><b>Descriptores:</b> No Descriptors (sin descriptores).</p>
+            </div>
+          </article>
+
+          <article class="rating-card">
+            <div class="rating-badge pegi" aria-label="PEGI 3">
+              <span class="badge-letter">3</span>
+              <span class="badge-sub">PEGI</span>
+            </div>
+            <div>
+              <h3>PEGI · 3</h3>
+              <p class="rating-age">A partir de 3 años</p>
+              <p>
+                Contenido apto para los más pequeños: música, color y coordinación. No hay
+                imágenes ni sonidos que puedan asustar.
+              </p>
+              <p class="descriptor"><b>Descriptores:</b> sin contenido potencialmente perjudicial.</p>
+            </div>
+          </article>
+        </div>
+
+        <div class="rating-note">
+          <h3>¿Por qué esta clasificación?</h3>
+          <ul>
+            <li>La «oscuridad» es una fuerza narrativa sin representación violenta; no hay combate, enemigos con IA, colisiones ni muerte del personaje.</li>
+            <li>Los mensajes de combo son expresiones positivas y quiteñas: «¡De una!», «¡Chulla!», «¡Qué bestia!».</li>
+            <li>El fallo no castiga con violencia: reduce la precisión, rompe el combo y apaga la luz; se puede reintentar.</li>
+            <li>No hay chat, cuentas, anuncios, compras integradas ni recopilación de datos personales.</li>
+          </ul>
+          <p class="creative">
+            <b>Para la landing:</b> «Un viaje de ritmo, luz y música quiteña. Sin violencia, sin
+            lenguaje ofensivo y sin interacción en línea: solo canciones, tambor y una ciudad que
+            vuelve a encenderse».
+          </p>
+          <p class="fine">
+            Clasificación orientativa del equipo; no es una certificación oficial de ESRB o PEGI.
+            Ver la justificación completa en <a href="docs/legalidad-y-licencias.md">docs/legalidad-y-licencias.md</a>.
+          </p>
+        </div>
       </div>
     </section>
 
-    <section class="final-cta" aria-labelledby="final-title">
-      <div class="cta-orb" aria-hidden="true"></div>
-      <div class="page-width cta-content">
-        <p class="eyebrow">LA CIUDAD TE ESTÁ ESPERANDO</p>
-        <h2 id="final-title">Un toque puede encender<br /><em>una ciudad entera.</em></h2>
-        <a class="button button-primary button-large" href="mi-primer-juego/index.html"><span aria-hidden="true">▶</span> Jugar a El Último Chulla</a>
-        <a class="itch-link" href="https://guaynaa1508.itch.io/el-ultimo-chulla" target="_blank" rel="noopener noreferrer">También disponible en itch.io ↗</a>
+    <!-- ============================ 05 MURO DE HONOR ============================ -->
+    <section class="section" id="muro-de-honor" aria-labelledby="honor-title">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="kicker">05 // MURO DE HONOR</p>
+          <h2 id="honor-title">CRÉDITOS, FUENTES<br /><em>Y LICENCIAS A LA VISTA.</em></h2>
+          <p class="section-lead">
+            Reconocimiento a las obras, herramientas y personas que hacen posible el juego. Lo
+            que aún no puede verificarse se muestra tal cual: <b>pendiente de verificar</b>. No
+            se inventan autores ni licencias.
+          </p>
+        </div>
+
+        <div class="honor-grid">
+          <article class="honor-card">
+            <h3>Phaser 3.80.1</h3>
+            <dl>
+              <div><dt>Autor</dt><dd>Phaser Studio Inc. (antes Photon Storm Ltd.)</dd></div>
+              <div><dt>Fuente</dt><dd><a href="https://phaser.io" target="_blank" rel="noopener noreferrer">phaser.io ↗</a> · copia local en <code>game/vendor/</code></dd></div>
+              <div><dt>Licencia</dt><dd><span class="tag ok">MIT</span></dd></div>
+              <div><dt>Atribución</dt><dd><a href="https://github.com/phaserjs/phaser/blob/master/license.txt" target="_blank" rel="noopener noreferrer">Texto de la licencia MIT ↗</a></dd></div>
+            </dl>
+          </article>
+
+          <article class="honor-card">
+            <h3>«El Chulla Quiteño»</h3>
+            <dl>
+              <div><dt>Autor</dt><dd>Dominio popular ecuatoriano; autoría <b>pendiente de verificar</b></dd></div>
+              <div><dt>Fuente</dt><dd>Grabación local <code>game/audio/chulla-quiteno-letra_hzqT8Idu.mp3</code>; origen <b>pendiente de verificar</b></dd></div>
+              <div><dt>Licencia</dt><dd><span class="tag warn">Pendiente de verificar</span></dd></div>
+              <div><dt>Nota</dt><dd>Que la canción sea de dominio popular no libera automáticamente una grabación concreta.</dd></div>
+            </dl>
+          </article>
+
+          <article class="honor-card">
+            <h3>«Jilguerito» · Yarina</h3>
+            <dl>
+              <div><dt>Autor</dt><dd>Yarina (atribución del proyecto); composición <b>pendiente de verificar</b></dd></div>
+              <div><dt>Fuente</dt><dd>Grabación local <code>game/audio/jilguerito_AVMUmdQx.mp3</code>; origen <b>pendiente de verificar</b></dd></div>
+              <div><dt>Licencia</dt><dd><span class="tag warn">Pendiente de verificar</span></dd></div>
+              <div><dt>Nota</dt><dd>La atribución cultural no equivale a autorización de uso.</dd></div>
+            </dl>
+          </article>
+
+          <article class="honor-card">
+            <h3>Stems de batería</h3>
+            <dl>
+              <div><dt>Archivos</dt><dd><code>audio [drums] - chulla.mp3</code> · <code>audio [drums] - jilgero.mp3</code></dd></div>
+              <div><dt>Autor</dt><dd><b>Pendiente de verificar</b> (derivados de las grabaciones)</dd></div>
+              <div><dt>Licencia</dt><dd><span class="tag warn">Pendiente de verificar</span></dd></div>
+              <div><dt>Uso</dt><dd>Anclaje de notas a golpes de batería reales.</dd></div>
+            </dl>
+          </article>
+
+          <article class="honor-card">
+            <h3>Arte procedural y escenarios</h3>
+            <dl>
+              <div><dt>Autor</dt><dd>Equipo del proyecto</dd></div>
+              <div><dt>Fuente</dt><dd>Creación propia en código: <code>arte.js</code>, <code>heroe.js</code>, <code>paisaje.js</code>, <code>escenas.js</code>. Sin imágenes externas.</dd></div>
+              <div><dt>Licencia</dt><dd><span class="tag warn">Pendiente de definir</span></dd></div>
+              <div><dt>Nota</dt><dd>El repositorio aún no incluye archivo <code>LICENSE</code>.</dd></div>
+            </dl>
+          </article>
+
+          <article class="honor-card">
+            <h3>Código, diseño y documentación</h3>
+            <dl>
+              <div><dt>Autor</dt><dd>Equipo del proyecto · autor del repositorio según Git: Esteban David Gómez Rocha</dd></div>
+              <div><dt>Fuente</dt><dd>Repositorio GitHub del proyecto</dd></div>
+              <div><dt>Licencia</dt><dd><span class="tag warn">Pendiente de definir</span></dd></div>
+              <div><dt>Herramientas</dt><dd>Phaser 3.80.1 · Web Audio API · HTML/CSS/JS · scripts Python de análisis</dd></div>
+            </dl>
+          </article>
+
+          <article class="honor-card">
+            <h3>Tipografías</h3>
+            <dl>
+              <div><dt>Autor</dt><dd>Fuentes del sistema operativo</dd></div>
+              <div><dt>Fuente</dt><dd>Trebuchet MS · Segoe UI · Courier New · sans-serif</dd></div>
+              <div><dt>Licencia</dt><dd><span class="tag ok">Sistema</span> — no se redistribuyen archivos de fuente</dd></div>
+            </dl>
+          </article>
+
+          <article class="honor-card">
+            <h3>Pista «recall» (prototipo)</h3>
+            <dl>
+              <div><dt>Archivo</dt><dd><code>game/audio/recall.mp3</code></dd></div>
+              <div><dt>Autor</dt><dd><b>Pendiente de verificar</b></dd></div>
+              <div><dt>Licencia</dt><dd><span class="tag warn">Pendiente de verificar</span></dd></div>
+              <div><dt>Uso</dt><dd>Solo en el prototipo antiguo <code>game/game.js</code>; no se usa en la versión actual.</dd></div>
+            </dl>
+          </article>
+        </div>
+
+        <p class="honor-foot">
+          Auditoría completa de propiedad intelectual y privacidad:
+          <a href="docs/legalidad-y-licencias.md">docs/legalidad-y-licencias.md</a>.
+          <b>Estado de publicación:</b> la redistribución pública de las grabaciones está
+          condicionada a la verificación de sus derechos.
+        </p>
+      </div>
+    </section>
+
+    <!-- ============================ 06 CRÉDITOS DEL PROYECTO ============================ -->
+    <section class="section section-alt" id="creditos" aria-labelledby="credits-title">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="kicker">06 // CRÉDITOS DEL PROYECTO</p>
+          <h2 id="credits-title">HECHO CON CARIÑO<br /><em>POR Y PARA QUITO.</em></h2>
+          <p class="section-lead">
+            Proyecto académico del taller «El Alma, el Escaparate y la Fábrica Automática».
+            Solo se acredita a quien puede verificarse en el historial del repositorio.
+          </p>
+        </div>
+
+        <div class="team-grid">
+          <article class="team-card">
+            <div class="team-avatar" aria-hidden="true">EG</div>
+            <div>
+              <h3>Esteban David Gómez Rocha</h3>
+              <p class="team-role">Autor del repositorio según Git (<code>estebanda2k1</code>)</p>
+              <p>
+                Desarrollo del juego, diseño de la landing, documentación y configuración de
+                despliegue. <span class="muted">Responsabilidades específicas por confirmar con el equipo.</span>
+              </p>
+            </div>
+          </article>
+
+          <article class="team-card">
+            <div class="team-avatar alt" aria-hidden="true">8°</div>
+            <div>
+              <h3>Proyecto académico</h3>
+              <p class="team-role">8.º semestre · 2026</p>
+              <p>
+                Taller «El Alma, el Escaparate y la Fábrica Automática»: narrativa, legalidad,
+                landing page, publicación HTML5 y CI/CD. Repositorio:
+                <a href="https://github.com/2026B-sof-jueg-gr1/GOMEZ-ROCHA-ESTEBAN-DAVID-jueg-gr1" target="_blank" rel="noopener noreferrer">2026B-sof-jueg-gr1 ↗</a>
+              </p>
+            </div>
+          </article>
+        </div>
+
+        <p class="fine center">
+          ¿El equipo tiene más integrantes? Añadid sus nombres y responsabilidades verificadas en
+          esta sección. No se inventan roles ni autores.
+        </p>
+      </div>
+    </section>
+
+    <!-- ============================ CTA FINAL ============================ -->
+    <section class="final-cta" aria-labelledby="cta-title">
+      <div class="cta-glow" aria-hidden="true"></div>
+      <div class="wrap cta-inner">
+        <p class="kicker">LA CIUDAD TE ESTÁ ESPERANDO</p>
+        <h2 id="cta-title">UN TOQUE PUEDE ENCENDER<br /><em>UNA CIUDAD ENTERA.</em></h2>
+        <div class="cta-actions">
+          <a class="btn btn-primary btn-xl" href="./game/index.html"><span class="btn-ico" aria-hidden="true">▶</span> JUGAR AHORA</a>
+          <a class="btn btn-ghost" href="https://guaynaa1508.itch.io/el-ultimo-chulla" target="_blank" rel="noopener noreferrer">TAMBIÉN EN ITCH.IO ↗</a>
+        </div>
+        <p class="cta-small">Gratis · En el navegador · Sin instalar nada</p>
       </div>
     </section>
   </main>
 
-  <footer class="site-footer page-width" id="creditos">
-    <div class="footer-brand">
-      <span class="brand-mark" aria-hidden="true"></span>
-      <span>EL ÚLTIMO <b>CHULLA</b></span>
+  <!-- ============================ FOOTER ============================ -->
+  <footer class="site-footer">
+    <div class="wrap footer-grid">
+      <div class="footer-brand">
+        <a class="brand" href="#inicio" aria-label="Volver al inicio">
+          <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M8 0h8v8h8v8h-8v8H8v-8H0V8h8z" fill="#f2b33d" />
+            <rect x="9" y="9" width="6" height="6" fill="#050812" />
+          </svg>
+          <span class="brand-text">EL ÚLTIMO <b>CHULLA</b></span>
+        </a>
+        <p>Una ficción inspirada en los apagones que ha vivido Quito; no es un relato documental.</p>
+        <p class="footer-quote">“Mientras alguien recuerde la canción, Quito no estará completamente a oscuras.”</p>
+      </div>
+
+      <nav class="footer-col" aria-label="Enlaces del proyecto">
+        <h2>PROYECTO</h2>
+        <ul>
+          <li><a href="./game/index.html">▶ Jugar ahora</a></li>
+          <li><a href="https://github.com/2026B-sof-jueg-gr1/GOMEZ-ROCHA-ESTEBAN-DAVID-jueg-gr1" target="_blank" rel="noopener noreferrer">Repositorio GitHub ↗</a></li>
+          <li><a href="https://guaynaa1508.itch.io/el-ultimo-chulla" target="_blank" rel="noopener noreferrer">itch.io ↗</a></li>
+          <li><a href="docs/entrega-del-taller.md">Entrega del taller</a></li>
+        </ul>
+      </nav>
+
+      <nav class="footer-col" aria-label="Documentación">
+        <h2>DOCUMENTACIÓN</h2>
+        <ul>
+          <li><a href="docs/narrativa-y-diseno.md">Narrativa y diseño</a></li>
+          <li><a href="docs/legalidad-y-licencias.md">Legalidad y licencias</a></li>
+          <li><a href="docs/GDD.md">Game Design Document</a></li>
+          <li><a href="README.md">README</a></li>
+        </ul>
+      </nav>
+
+      <div class="footer-col footer-legal">
+        <h2>LICENCIAS</h2>
+        <p>
+          Código y arte original: <b>sin licencia definida</b> (todos los derechos reservados
+          hasta añadir <code>LICENSE</code>).
+        </p>
+        <p>Phaser 3.80.1: <b>MIT</b>. Grabaciones musicales: <b>derechos pendientes de verificar</b>.</p>
+        <p class="footer-copy">© 2026–2027 El Último Chulla · Hecho con cariño por y para Quito.</p>
+      </div>
     </div>
-    <p>Una ficción inspirada en los apagones que ha vivido Quito; no es un relato documental.</p>
-    <div class="credits">
-      <span>“El Chulla Quiteño” · dominio popular ecuatoriano</span>
-      <span>“Jilguerito” · Yarina</span>
-    </div>
-    <small>Hecho con cariño por y para Quito.</small>
   </footer>
 
-  <script>
-    (function () {
-      const button = document.querySelector('.menu-toggle');
-      const nav = document.getElementById('site-nav');
-      if (!button || !nav) return;
-
-      function closeMenu() {
-        button.setAttribute('aria-expanded', 'false');
-        button.querySelector('.sr-only').textContent = 'Abrir menú';
-        nav.classList.remove('is-open');
-      }
-
-      button.addEventListener('click', function () {
-        const isOpen = button.getAttribute('aria-expanded') === 'true';
-        button.setAttribute('aria-expanded', String(!isOpen));
-        button.querySelector('.sr-only').textContent = isOpen ? 'Abrir menú' : 'Cerrar menú';
-        nav.classList.toggle('is-open', !isOpen);
-      });
-
-      nav.addEventListener('click', function (event) {
-        if (event.target.closest('a')) closeMenu();
-      });
-
-      document.addEventListener('keydown', function (event) {
-        if (event.key === 'Escape') closeMenu();
-      });
-    })();
-  </script>
+  <script src="assets/landing.js"></script>
 </body>
 </html>

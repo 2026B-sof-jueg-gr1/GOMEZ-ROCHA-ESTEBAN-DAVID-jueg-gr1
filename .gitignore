@@ -11,3 +11,10 @@ desktop.ini
 
 # Local editor settings
 .vscode/
+
+# Paquete generado para itch.io (se reconstruye con scripts/build-itch.sh)
+dist/
+
+# Datos locales de la herramienta de trabajo (no forman parte del proyecto)
+.workbuddy-ai/
+.gitignore

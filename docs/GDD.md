@@ -132,7 +132,7 @@ La dirección visual usa una paleta nocturna azul y violeta, con oro/ámbar para
 
 ### Audio
 
-Las pistas son el reloj de referencia para colocar las notas. Los patrones y los golpes de batería se almacenan en JavaScript y se generan/analizan con herramientas Python de `mi-primer-juego/tools/`. El proyecto también sintetiza sonidos de interfaz y efectos con Web Audio. La primera canción se identifica como “El Chulla Quiteño”; la segunda como “Jilguerito” de Yarina.
+Las pistas son el reloj de referencia para colocar las notas. Los patrones y los golpes de batería se almacenan en JavaScript y se generan/analizan con herramientas Python de `game/tools/`. El proyecto también sintetiza sonidos de interfaz y efectos con Web Audio. La primera canción se identifica como “El Chulla Quiteño”; la segunda como “Jilguerito” de Yarina.
 
 **Pendiente antes de distribuir:** comprobar y registrar los permisos de uso de cada grabación, arreglo, stem y composición. Que una canción sea tradicional o de dominio popular no vuelve automáticamente libre la grabación concreta incluida. Atribuir a Yarina no sustituye una licencia o autorización.
 
@@ -151,7 +151,7 @@ Las pistas son el reloj de referencia para colocar las notas. Los patrones y los
 - **Motor:** Phaser 3.80.1 cargado desde CDN (jsDelivr).
 - **Código:** JavaScript, HTML y CSS; Web Audio API para efectos y reproducción.
 - **Herramientas de datos:** scripts Python en `tools/` para análisis de audio y generación de patrones.
-- **Ejecución:** servir la carpeta raíz mediante HTTP; no se requiere bundler ni instalación de npm para jugar. La descarga de Phaser desde CDN sí requiere conexión, y las pistas locales deben permanecer en `mi-primer-juego/audio/`.
+- **Ejecución:** servir la carpeta raíz mediante HTTP; no se requiere bundler ni instalación de npm para jugar. La descarga de Phaser desde CDN sí requiere conexión, y las pistas locales deben permanecer en `game/audio/`.
 
 ### Matriz MoSCoW
 
@@ -171,8 +171,8 @@ Las pistas son el reloj de referencia para colocar las notas. Los patrones y los
 
 ## Referencias de implementación
 
-- Entrada del juego y carga de scripts: [`../mi-primer-juego/index.html`](../mi-primer-juego/index.html).
-- Escenas, intro, mapa y desbloqueos: [`../mi-primer-juego/js/escenas.js`](../mi-primer-juego/js/escenas.js).
-- Lógica de ritmo y resultados: [`../mi-primer-juego/js/juego.js`](../mi-primer-juego/js/juego.js).
-- Guardado y preferencias: [`../mi-primer-juego/js/progreso.js`](../mi-primer-juego/js/progreso.js).
+- Entrada del juego y carga de scripts: [`../game/index.html`](../game/index.html).
+- Escenas, intro, mapa y desbloqueos: [`../game/js/escenas.js`](../game/js/escenas.js).
+- Lógica de ritmo y resultados: [`../game/js/juego.js`](../game/js/juego.js).
+- Guardado y preferencias: [`../game/js/progreso.js`](../game/js/progreso.js).
 - Página de presentación: [`../index.html`](../index.html).

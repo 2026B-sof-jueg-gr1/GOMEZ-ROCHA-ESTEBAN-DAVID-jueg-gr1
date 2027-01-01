@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1200px; height: 630px; overflow: hidden; }
+  body {
+    position: relative;
+    background:
+      radial-gradient(760px 420px at 78% 42%, rgba(242,179,61,.16), transparent 70%),
+      radial-gradient(560px 360px at 8% 90%, rgba(70,230,255,.10), transparent 70%),
+      #050812;
+    color: #f4f1e8;
+    font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+  }
+  .grid {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(143,182,255,.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(143,182,255,.05) 1px, transparent 1px);
+    background-size: 48px 48px;
+    mask-image: linear-gradient(180deg, rgba(0,0,0,.9), rgba(0,0,0,.2));
+  }
+  .scan {
+    position: absolute; inset: 0;
+    background: repeating-linear-gradient(0deg, rgba(0,0,0,.16) 0 1px, transparent 1px 3px);
+    opacity: .5;
+  }
+  .star { position: absolute; width: 4px; height: 4px; background: #ffe7b0; opacity: .7; }
+  .left { position: absolute; left: 62px; top: 74px; width: 590px; }
+  .kicker {
+    font-family: "Courier New", monospace; font-size: 17px; font-weight: 700;
+    letter-spacing: 4px; color: #f2b33d; margin-bottom: 20px;
+  }
+  h1 { font-family: Impact, "Arial Black", sans-serif; font-weight: 900; line-height: .86; text-transform: uppercase; }
+  h1 .top { display: block; font-size: 54px; letter-spacing: 14px; color: #fff3dc; text-shadow: 3px 3px 0 rgba(0,0,0,.6); margin-bottom: 12px; }
+  h1 .main { display: block; font-size: 158px; letter-spacing: 2px; color: #f2b33d; text-shadow: 5px 5px 0 #7a4a08, 10px 10px 0 #3a2408, 15px 15px 0 rgba(2,4,10,.9); }
+  .sub {
+    margin-top: 22px; font-family: "Courier New", monospace; font-size: 21px; font-weight: 700;
+    letter-spacing: 7px; color: #9fb0cc;
+  }
+  .tag { margin-top: 22px; font-size: 25px; color: #c9d4e8; font-weight: 600; }
+  .keys { display: flex; gap: 12px; margin-top: 30px; }
+  .keys span {
+    width: 58px; height: 58px; display: flex; align-items: center; justify-content: center;
+    font-family: "Courier New", monospace; font-size: 26px; font-weight: 700;
+    color: var(--c); border: 2px solid var(--c); background: rgba(10,16,36,.85);
+    box-shadow: 0 0 18px color-mix(in srgb, var(--c) 45%, transparent), 4px 4px 0 #02040a;
+  }
+  .right {
+    position: absolute; right: 48px; top: 74px; width: 520px;
+    filter: drop-shadow(0 22px 40px rgba(0,0,0,.65));
+  }
+  .right img { width: 100%; display: block; }
+  .badge {
+    position: absolute; right: 58px; bottom: 34px;
+    font-family: "Courier New", monospace; font-size: 14px; font-weight: 700;
+    letter-spacing: 2px; color: #8ff0c8; border: 1px solid #1f9e7a;
+    background: rgba(31,158,122,.14); padding: 7px 14px;
+  }
+</style>
+</head>
+<body>
+  <div class="grid"></div>
+  <div class="scan"></div>
+  <div class="star" style="left:60px;top:40px"></div>
+  <div class="star" style="left:220px;top:28px;width:3px;height:3px"></div>
+  <div class="star" style="left:430px;top:52px"></div>
+  <div class="star" style="left:640px;top:34px;width:3px;height:3px"></div>
+  <div class="star" style="left:680px;top:120px;width:3px;height:3px"></div>
+  <div class="star" style="left:560px;top:590px"></div>
+
+  <div class="left">
+    <p class="kicker">▸ JUEGO DE RITMO · QUITO · ECUADOR</p>
+    <h1><span class="top">EL ÚLTIMO</span><span class="main">CHULLA</span></h1>
+    <p class="sub">EL RESPLANDOR DE QUITO</p>
+    <p class="tag">Toca el compás. Enciende la ciudad.</p>
+    <div class="keys">
+      <span style="--c:#ff6b8a">D</span>
+      <span style="--c:#f2b33d">F</span>
+      <span style="--c:#46e6ff">J</span>
+      <span style="--c:#9b7bff">K</span>
+    </div>
+  </div>
+
+  <div class="right">
+    <img src="hero-art.png" alt="" />
+  </div>
+  <div class="badge">ESRB E · PEGI 3 (ORIENTATIVO)</div>
+</body>
+</html>

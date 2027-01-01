@@ -1,0 +1,74 @@
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+# Permisos mínimos: leer el repositorio y publicar en Pages con OIDC.
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Un solo despliegue a la vez; no cancelamos uno en curso para no dejar Pages a medias.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Validate and package static site
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Validate site files
+        shell: bash
+        run: |
+          set -euo pipefail
+          for f in \
+            "index.html" \
+            "presentacion.css" \
+            "assets/landing.js" \
+            "game/index.html" \
+            "game/vendor/phaser.min.js" \
+            "game/js/main.js" \
+            "game/js/juego.js" \
+            "game/audio/chulla-quiteno-letra_hzqT8Idu.mp3" \
+            "game/audio/jilguerito_AVMUmdQx.mp3"; do
+            if [[ ! -f "$f" ]]; then
+              echo "::error::Missing required file: $f"
+              exit 1
+            fi
+          done
+          echo "All required static files are present."
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload static site artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy artifact
+        id: deployment
+        uses: actions/deploy-pages@v4
+
+      - name: Report deployment failure
+        if: failure()
+        shell: bash
+        run: |
+          echo "::error::GitHub Pages deployment failed. Check Settings > Pages (Source: GitHub Actions) and the Actions log."
+          exit 1

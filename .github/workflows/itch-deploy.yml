@@ -1,0 +1,92 @@
+name: Deploy to itch.io (Butler)
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "game/**"
+      - "scripts/build-itch.sh"
+      - ".github/workflows/itch-deploy.yml"
+  workflow_dispatch:
+
+# Permisos mínimos: solo leer el código. La API key vive en GitHub Secrets.
+permissions:
+  contents: read
+
+concurrency:
+  group: itch-deploy
+  cancel-in-progress: false
+
+env:
+  ITCH_CHANNEL: html5
+
+jobs:
+  deploy:
+    name: Build HTML5 and publish with Butler
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Build production bundle (dist/)
+        shell: bash
+        run: bash scripts/build-itch.sh
+
+      - name: Validate production bundle
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ ! -f "dist/index.html" ]]; then
+            echo "::error::dist/index.html is missing."
+            exit 1
+          fi
+          if find dist -type f \( -name "*.md" -o -name "*.py" -o -name "*.yml" -o -name "*.yaml" \) | grep -q .; then
+            echo "::error::Development files leaked into dist/."
+            exit 1
+          fi
+          echo "Bundle files:"
+          find dist -type f | sort
+          echo "Bundle size: $(du -sh dist | cut -f1)"
+
+      - name: Install Butler
+        shell: bash
+        run: |
+          set -euo pipefail
+          install_dir="$RUNNER_TEMP/butler"
+          archive="$RUNNER_TEMP/butler.zip"
+          mkdir -p "$install_dir"
+          curl --fail --location --silent --show-error \
+            "https://broth.itch.zone/butler/linux-amd64/LATEST/archive/default" \
+            --output "$archive"
+          unzip -q "$archive" -d "$install_dir"
+          chmod +x "$install_dir/butler"
+          echo "$install_dir" >> "$GITHUB_PATH"
+          "$install_dir/butler" version
+
+      - name: Publish to itch.io
+        shell: bash
+        env:
+          BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
+          ITCH_TARGET: ${{ vars.ITCH_TARGET }}
+        run: |
+          set -euo pipefail
+          if [[ -z "$BUTLER_API_KEY" ]]; then
+            echo "::error::Missing repository secret BUTLER_API_KEY (Settings > Secrets and variables > Actions)."
+            exit 1
+          fi
+          if [[ -z "$ITCH_TARGET" ]]; then
+            echo "::error::Missing repository variable ITCH_TARGET with the form user/project."
+            exit 1
+          fi
+          echo "Publishing dist/ to ${ITCH_TARGET}:${ITCH_CHANNEL} (build ${GITHUB_RUN_NUMBER})..."
+          butler push dist "${ITCH_TARGET}:${ITCH_CHANNEL}" --userversion "${GITHUB_RUN_NUMBER}"
+          echo "Publish finished. Channel status:"
+          butler status "${ITCH_TARGET}:${ITCH_CHANNEL}" || true
+
+      - name: Report deployment failure
+        if: failure()
+        shell: bash
+        run: |
+          echo "::error::itch.io deployment failed. Check BUTLER_API_KEY, ITCH_TARGET and the Butler log above."
+          exit 1
