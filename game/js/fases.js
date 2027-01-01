@@ -183,6 +183,22 @@
         n.idx = idx;
         prevCol = n.c;
       }
+
+      // Sabor del poder: en el Mini-clímax (F5) convierte una nota con aire
+      // suficiente (>= 0.82 s antes de la siguiente) en una nota sostenida breve,
+      // adelantando sin riesgo la mecánica protagonista del Capítulo 2 (Jilguerito).
+      for (let idx = 0; idx < out.length - 1; idx++) {
+        const n = out[idx];
+        if (n.phaseId === 5 && !n.hold) {
+          const gapNext = out[idx + 1].t - n.t;
+          if (gapNext >= 0.82) {
+            n.hold = true;
+            n.end = +(n.t + Math.min(0.64, gapNext - 0.24)).toFixed(3);
+            n.powerTaste = true;
+            break;
+          }
+        }
+      }
       return out;
     }
   };

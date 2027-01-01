@@ -983,6 +983,21 @@
       this.P = P;
       Arte.updatePlaza(P, 0.82, 0, 0);
 
+      // silueta lejana de las cumbres andinas aún en penumbra (hito hacia el Cap. 2)
+      const cumbres = this.add.graphics().setDepth(1.51);
+      cumbres.lineStyle(1.4, 0x46e6ff, 0.32);
+      cumbres.beginPath();
+      cumbres.moveTo(0, 188);
+      cumbres.lineTo(86, 152);
+      cumbres.lineTo(152, 168);
+      cumbres.lineTo(214, 126);
+      cumbres.lineTo(286, 160);
+      cumbres.lineTo(352, 142);
+      cumbres.lineTo(W, 172);
+      cumbres.strokePath();
+      const beacon = this.add.circle(214, 124, 5, 0x46e6ff, 0.75).setDepth(1.53);
+      this.tweens.add({ targets: beacon, scale: { from: 0.8, to: 1.8 }, alpha: { from: 0.85, to: 0.2 }, duration: 1400, yoyo: true, repeat: -1 });
+
       // rayos de luz que salen de la ciudad hacia la montaña
       const beams = this.add.graphics().setDepth(1.52);
       beams.fillStyle(0xffd479, 0.055);
@@ -1006,8 +1021,9 @@
         fontStyle: 'bold'
       }).setOrigin(0.5).setDepth(6).setAlpha(0);
 
+      // Cierre: resuelve la meta local y abre la gran pregunta del Capítulo 2 (<= 2 líneas)
       const cap = this.add.text(W / 2, 326,
-        'El Centro Histórico vuelve a respirar,\npero la sombra aún cubre las cumbres.', {
+        'La Plaza Grande recuperó su resplandor.\n¿Podrá tu compás despertar los Andes?', {
         fontFamily: '"Segoe UI", sans-serif', fontSize: '13.5px', color: '#fff3dc',
         align: 'center', wordWrap: { width: 312 }, lineSpacing: 6
       }).setOrigin(0.5).setDepth(6).setAlpha(0);

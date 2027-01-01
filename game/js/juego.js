@@ -608,10 +608,15 @@
       if (h) {
         this._holdActive[col] = null;
         if (!h.obj) return;
-        // si se suelta antes de tiempo, la nota queda a medias
+        // si se suelta antes de tiempo, la nota queda a medias (salvo adelanto Sabor del Poder)
         if (this.songTime < h.end - 0.14) {
-          h.state = 2;
-          this.breakHold(h, 'soltaste antes');
+          if (h.powerTaste) {
+            h.state = 1;
+            this.popNote(h, 'good');
+          } else {
+            h.state = 2;
+            this.breakHold(h, 'soltaste antes');
+          }
         } else {
           this.finishHold(h);
         }
