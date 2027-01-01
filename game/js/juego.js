@@ -1448,13 +1448,15 @@
       // resplandor de fondo (desactivado en modo cajas grises)
       let glow = null;
       if (!this.blockout) {
-        glow = this.add.circle(cx, y, isGuide ? 28 : 22, col, isGuide ? 0.30 : 0.20)
+        const glowCol = n.offbeat ? 0xff9f43 : (n.powerTaste ? 0xffd479 : col);
+        const glowR = n.powerTaste ? 30 : (isGuide || n.offbeat ? 27 : 22);
+        glow = this.add.circle(cx, y, glowR, glowCol, isGuide || n.offbeat ? 0.32 : 0.20)
           .setDepth(5.0).setBlendMode('ADD');
         this.tweens.add({
           targets: glow,
-          scale: { from: isGuide ? 0.8 : 0.7, to: isGuide ? 1.3 : 1.15 },
-          alpha: { from: isGuide ? 0.38 : 0.28, to: 0.14 },
-          duration: 420, yoyo: true, repeat: -1
+          scale: { from: isGuide ? 0.8 : 0.7, to: isGuide || n.offbeat ? 1.32 : 1.15 },
+          alpha: { from: isGuide || n.offbeat ? 0.40 : 0.28, to: 0.14 },
+          duration: n.offbeat ? 280 : 420, yoyo: true, repeat: -1
         });
       }
 
@@ -1466,14 +1468,18 @@
 
       let obj;
       if (n.hold) {
-        // cabecera de sostenida: cápsula con doble aro
+        // cabecera de sostenida: cápsula con doble aro (dorado brillante si es Sabor del Poder)
         const g = this.add.graphics();
         g.fillStyle(col, 0.95);
         g.fillRoundedRect(-COL_W * 0.21, -11, COL_W * 0.42, 22, 11);
         g.fillStyle(0xffffff, 0.85);
         g.fillRoundedRect(-COL_W * 0.21 + 3, -8, COL_W * 0.42 - 6, 5, 3);
-        g.lineStyle(2, 0xffffff, 0.9);
+        g.lineStyle(n.powerTaste && !this.blockout ? 2.5 : 2, n.powerTaste && !this.blockout ? 0xffd479 : 0xffffff, 0.95);
         g.strokeRoundedRect(-COL_W * 0.21 - 1, -12, COL_W * 0.42 + 2, 24, 12);
+        if (n.powerTaste && !this.blockout) {
+          g.lineStyle(1.4, 0xfff0c0, 0.75);
+          g.strokeRoundedRect(-COL_W * 0.21 - 4, -15, COL_W * 0.42 + 8, 30, 14);
+        }
         obj = this.add.container(cx, y, [g]).setDepth(5.2);
       } else {
         const g = this.add.graphics();
@@ -1481,8 +1487,17 @@
         g.fillRoundedRect(-COL_W * 0.30, -11, COL_W * 0.60, 22, 8);
         g.fillStyle(0xffffff, 0.85);
         g.fillRoundedRect(-COL_W * 0.30 + 3, -8, COL_W * 0.60 - 6, 6, 4);
-        g.lineStyle(1.4, 0xffffff, 0.55);
-        g.strokeRoundedRect(-COL_W * 0.30, -11, COL_W * 0.60, 22, 8);
+        if (n.offbeat && !this.blockout) {
+          // Contraste de reto obvio: bisel ámbar intenso y muescas laterales en contratiempos
+          g.lineStyle(2.2, 0xffb347, 0.98);
+          g.strokeRoundedRect(-COL_W * 0.30 - 1.5, -12.5, COL_W * 0.60 + 3, 25, 9);
+          g.fillStyle(0xfff0c0, 0.95);
+          g.fillTriangle(-COL_W * 0.30 - 5, 0, -COL_W * 0.30 - 1, -4, -COL_W * 0.30 - 1, 4);
+          g.fillTriangle(COL_W * 0.30 + 5, 0, COL_W * 0.30 + 1, -4, COL_W * 0.30 + 1, 4);
+        } else {
+          g.lineStyle(1.4, 0xffffff, 0.55);
+          g.strokeRoundedRect(-COL_W * 0.30, -11, COL_W * 0.60, 22, 8);
+        }
         obj = this.add.container(cx, y, [g]).setDepth(5.2);
         // marca de fuerza del ataque (notas más fuertes son más grandes)
         const sc = 0.92 + Math.min(0.22, n.strength * 0.12);
