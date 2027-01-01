@@ -63,6 +63,7 @@
       this.cfg = cfg;
       this.pattern = window.PATRONES[this.levelId];
       this.isAndes = this.levelId === 'jilguerito';
+      this.blockout = !!(window.Fases && window.Fases.isBlockout());
 
       // estado de la partida
       this.score = 0;
@@ -108,7 +109,12 @@
       this.baseZoom = s;
       this.cameras.main.setZoom(s).centerOn(W / 2, H / 2);
       this.cameras.main.fadeIn(1000, 0, 0, 0);
-      if (!(window.Paisaje && window.Paisaje.centro)) {
+      if (this.blockout) {
+        this.cameras.main.setBackgroundColor('#1b1f27');
+        const pz = typeof document !== 'undefined' && document.getElementById('paisaje');
+        if (pz) pz.style.visibility = 'hidden';
+        this.events.once('shutdown', () => { if (pz) pz.style.visibility = ''; });
+      } else if (!(window.Paisaje && window.Paisaje.centro)) {
         this.cameras.main.setBackgroundColor('#050812');
       }
 
@@ -116,7 +122,7 @@
       window.AudioSys.unlock();
 
       // barras laterales: paisaje del nivel, que se enciende con la luz
-      if (window.Paisaje) {
+      if (window.Paisaje && !this.blockout) {
         window.Paisaje.nivel(this.levelId);
         this.events.once('shutdown', () => window.Paisaje.reposo());
       }
@@ -177,6 +183,15 @@
 
     /* --------------------------- escenario ---------------------------- */
     buildScenery() {
+      if (this.blockout) {
+        this.P = null;
+        const grid = this.add.graphics().setDepth(1);
+        grid.fillStyle(0x232832, 1);
+        grid.fillRect(0, 60, W, HIT_Y - 40);
+        grid.lineStyle(1, 0x3a4252, 0.65);
+        for (let y = 100; y < HIT_Y; y += 50) grid.lineBetween(0, y, W, y);
+        return;
+      }
       if (window.Paisaje && window.Paisaje.centro) {
         // el fondo de las teclas es el mismo paisaje de las barras laterales
         // (SVG detrás del lienzo), que se ilumina con this.light
@@ -376,6 +391,13 @@
         color: '#ffffff', fontStyle: 'bold',
         stroke: '#000000', strokeThickness: 3
       }).setOrigin(0.5).setDepth(7.5).setAlpha(0);
+
+      if (this.blockout) {
+        this.blockoutLabel = this.add.text(14, 84, 'BLOCKOUT', {
+          fontFamily: 'Consolas, monospace', fontSize: '10px',
+          color: '#e5e9f0', backgroundColor: '#2e3440dd', padding: { x: 6, y: 3 }
+        }).setOrigin(0, 0.5).setDepth(7.6);
+      }
     }
 
     drawSongBar(p) {
@@ -418,10 +440,29 @@
 
     /* ------------------------------ héroe ----------------------------- */
     buildHero() {
-      // El héroe vive en la plaza (nivel 1) o sobre el Panecillo (nivel 2),
-      // siempre por encima de las notas para no quedar tapado.
       const hx = this.isAndes ? 232 : 306;
       const hy = this.isAndes ? 352 : 402;
+      if (this.blockout) {
+        const box = this.add.rectangle(hx, hy - 18, 30, 44, 0x7b8596)
+          .setStrokeStyle(2, 0xd8dee9).setDepth(5.05);
+        this.heroe = {
+          energy: 0,
+          beatPeriod: this.pattern.unit,
+          look() {},
+          tocar() { box.setScale(1.08, 0.94); },
+          hit() { box.setFillStyle(0xd8dee9); },
+          setEnergy(e) { this.energy = e; },
+          combo() {},
+          hurt() { box.setFillStyle(0x525a69); },
+          golpe(_, s) { box.y = hy - 18 - s * 3; },
+          update() { box.scaleX += (1 - box.scaleX) * 0.25; box.scaleY += (1 - box.scaleY) * 0.25; box.y += (hy - 18 - box.y) * 0.25; },
+          celebrate() { box.setFillStyle(0xe5e9f0); },
+          destroy() { box.destroy(); }
+        };
+        return;
+      }
+      // El héroe vive en la plaza (nivel 1) o sobre el Panecillo (nivel 2),
+      // siempre por encima de las notas para no quedar tapado.
       this.heroe = new window.Heroe(this, hx, hy, {
         scale: this.isAndes ? 0.54 : 0.72,
         depth: 5.05
@@ -1239,6 +1280,13 @@
       }
 
       this.updateComboUi();
+      if (this.blockoutLabel) {
+        const ph = this.phase;
+        const tag = ph
+          ? ('BLOCKOUT · F' + ph.id + ' ' + ph.key.toUpperCase() + ' (' + ph.targetDensity + ' n/s) · ' + this.songTime.toFixed(1) + 's')
+          : ('BLOCKOUT · ' + this.songTime.toFixed(1) + 's');
+        this.blockoutLabel.setText(tag);
+      }
 
       // fin por tiempo (por si el audio no dispara 'ended')
       if (!this.finished && this.songTime >= this.pattern.duration - 0.05) {
@@ -1393,19 +1441,22 @@
 
     spawnNote(n) {
       const cx = n.c * COL_W + COL_W / 2;
-      const col = LANE_COLORS[n.c];
+      const col = this.blockout ? 0xd8dee9 : LANE_COLORS[n.c];
       const y = HIT_Y - (n.t - this.songTime) * NOTE_SPEED;
       const isGuide = n.phaseId === 1 || n.firstOfLane;
 
-      // resplandor de fondo (mayor en notas guía para aprendizaje sin palabras)
-      const glow = this.add.circle(cx, y, isGuide ? 28 : 22, col, isGuide ? 0.30 : 0.20)
-        .setDepth(5.0).setBlendMode('ADD');
-      this.tweens.add({
-        targets: glow,
-        scale: { from: isGuide ? 0.8 : 0.7, to: isGuide ? 1.3 : 1.15 },
-        alpha: { from: isGuide ? 0.38 : 0.28, to: 0.14 },
-        duration: 420, yoyo: true, repeat: -1
-      });
+      // resplandor de fondo (desactivado en modo cajas grises)
+      let glow = null;
+      if (!this.blockout) {
+        glow = this.add.circle(cx, y, isGuide ? 28 : 22, col, isGuide ? 0.30 : 0.20)
+          .setDepth(5.0).setBlendMode('ADD');
+        this.tweens.add({
+          targets: glow,
+          scale: { from: isGuide ? 0.8 : 0.7, to: isGuide ? 1.3 : 1.15 },
+          alpha: { from: isGuide ? 0.38 : 0.28, to: 0.14 },
+          duration: 420, yoyo: true, repeat: -1
+        });
+      }
 
       let tail = null;
       if (n.hold) {

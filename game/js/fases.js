@@ -111,6 +111,12 @@
       return LLAVES[levelId] || [];
     },
 
+    /** Modo Cajas Grises (?blockout=1): valida el ritmo puro sin decoración. */
+    isBlockout() {
+      if (typeof window === 'undefined' || !window.location) return false;
+      return /[?&]blockout=1\b/.test(window.location.search || '');
+    },
+
     /** Fase activa en el segundo `t` (o null si el nivel no tiene tabla). */
     actual(levelId, t) {
       const list = TABLAS[levelId];
