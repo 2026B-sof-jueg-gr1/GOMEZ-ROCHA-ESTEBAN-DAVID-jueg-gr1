@@ -89,6 +89,9 @@
       this._press = [0, 0, 0, 0];
       this._holdActive = [null, null, null, null];
       this._dIdx = 0;               // siguiente golpe de batería por reaccionar
+      this.phases = window.Fases ? window.Fases.tabla(this.levelId) : [];
+      this.phase = null;
+      this.phaseIndex = -1;
     }
 
     /* ------------------------------------------------------------------ */
@@ -139,6 +142,7 @@
 
       // contadores
       this.totalNotes = this.notes.length;
+      this.updatePhase(0);
 
       this.events.once('shutdown', () => this.cleanup());
 
@@ -932,6 +936,23 @@
 
     hexOf(n) { return '#' + n.toString(16).padStart(6, '0'); }
 
+    /* ------------------------- coreografía de fases ------------------- */
+    updatePhase(t) {
+      if (!this.phases || !this.phases.length || !window.Fases) return;
+      const next = window.Fases.actual(this.levelId, t);
+      if (next && (!this.phase || next.id !== this.phase.id)) {
+        const prev = this.phase;
+        this.phase = next;
+        this.phaseIndex = next.id - 1;
+        this.onPhaseEnter(next, prev);
+      }
+    }
+
+    onPhaseEnter(next, prev) {
+      // punto de extensión para hitos, tensión, cámara y faroles-llave
+      this.events.emit('phasechange', next, prev);
+    }
+
     /* ================================================================== */
     /*  BUCLE                                                             */
     /* ================================================================== */
@@ -951,6 +972,7 @@
       }
 
       const p = Phaser.Math.Clamp(this.songTime / this.pattern.duration, 0, 1);
+      this.updatePhase(this.songTime);
       this.drawSongBar(p);
 
       // pulso de negra según el tempo medido
