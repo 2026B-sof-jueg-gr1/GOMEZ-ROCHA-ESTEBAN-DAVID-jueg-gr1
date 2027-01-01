@@ -97,6 +97,7 @@
       this.phaseIndex = -1;
       this.firstVictoryDone = false;
       this.safeFramingShown = false;
+      this.blackoutPressure = 0;
     }
 
     /* ------------------------------------------------------------------ */
@@ -188,6 +189,17 @@
       v.fillRect(0, 0, W, 96);
       v.fillStyle(0x02030a, 0.25);
       v.fillRect(0, H - 128, W, 128);
+
+      // respiración del apagón (presión ambiental durante F3 Conflicto, sin daño ni enemigos)
+      const bv = this.add.graphics().setDepth(3.15).setAlpha(0);
+      bv.fillStyle(0x010208, 0.62);
+      bv.fillRect(0, 60, 34, HIT_Y - 40);
+      bv.fillRect(W - 34, 60, 34, HIT_Y - 40);
+      bv.fillStyle(0x010208, 0.34);
+      bv.fillRect(34, 60, 26, HIT_Y - 40);
+      bv.fillRect(W - 60, 60, 26, HIT_Y - 40);
+      bv.fillRect(0, 60, W, 56);
+      this.blackoutVignette = bv;
     }
 
     /* ---------------------------- carriles ---------------------------- */
@@ -850,12 +862,23 @@
       // suavizado (más rápido al encender que al apagar)
       const k = target > this.light ? 1.6 : 1.1;
       this.light += (target - this.light) * Math.min(1, dt * k * 2.2);
-      if (window.Paisaje) window.Paisaje.luz(this.light);
 
+      // presión ambiental del apagón en F3 (cede con la racha y desaparece en F4 Respiro)
       const t = this.songTime;
+      const inConflict = !!(this.phase && this.phase.key === 'conflicto');
+      const pressTarget = inConflict ? Phaser.Math.Clamp(0.75 - this.streak * 0.022, 0.16, 0.75) : 0;
+      this.blackoutPressure += (pressTarget - this.blackoutPressure) * Math.min(1, dt * 2.6);
+      const breath = this.blackoutPressure * (0.82 + 0.18 * Math.sin(t * 3.6));
+      if (this.blackoutVignette) this.blackoutVignette.setAlpha(breath);
+
+      const flicker = breath > 0.05 ? breath * 0.09 * (0.5 + 0.5 * Math.sin(t * 11.0)) : 0;
+      const visualLight = Phaser.Math.Clamp(this.light - flicker, 0, 1);
+
+      if (window.Paisaje) window.Paisaje.luz(visualLight);
+
       if (this.P) {
-        if (this.isAndes) Arte.updateAndes(this.P, this.light, t, this.beatPulse);
-        else Arte.updatePlaza(this.P, this.light, t, this.beatPulse);
+        if (this.isAndes) Arte.updateAndes(this.P, visualLight, t, this.beatPulse);
+        else Arte.updatePlaza(this.P, visualLight, t, this.beatPulse);
       }
 
       // barra
