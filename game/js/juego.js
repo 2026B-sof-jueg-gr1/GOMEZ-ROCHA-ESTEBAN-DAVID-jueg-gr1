@@ -1113,6 +1113,9 @@
       if (this.pads) {
         for (let c = 0; c < COLS; c++) this.drawPad(c, this._press[c]);
       }
+      if (window.Paisaje && window.Paisaje.fase && !this.blockout) {
+        window.Paisaje.fase(next.id);
+      }
       if (next.id > 1) {
         this.evaluateGates(next.id - 1);
         this.pulseMilestone(next);

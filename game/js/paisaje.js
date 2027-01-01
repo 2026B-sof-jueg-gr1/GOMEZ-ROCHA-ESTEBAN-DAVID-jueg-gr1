@@ -82,13 +82,14 @@
     '</defs>';
   }
 
-  /** Cierra el panel: bruma cálida (alba) + noche + silueta lunar + luces. */
-  function cierre(p, l, luces, luces2, silueta) {
+  /** Cierra el panel: bruma cálida (alba) + noche + silueta lunar + luces + detalles micro/meso. */
+  function cierre(p, l, luces, luces2, silueta, extraPost) {
     return G('alba', l, R(0, 380, 400, 420, 'url(#' + p + 'warm)')) +
       G('noche', l, R(0, 0, 400, 800, '#040716')) +
       (silueta ? G('silueta', l, silueta) : '') +
       G('luces', l, luces) +
-      G('luces2', l, luces2 || '');
+      G('luces2', l, luces2 || '') +
+      (extraPost || '');
   }
 
   /* ---------------------------- jilguero andino ---------------------------- */
@@ -507,7 +508,49 @@
       C(318, 362, 20, 'url(#' + p + 'lamp)', ' opacity=".26"') +
       C(231, 365, 16, 'url(#' + p + 'lamp)', ' opacity=".22"') +
       L('M42 600 L182 494 M146 600 L214 494 M254 600 L264 494 M358 600 L314 494', '#8aa2d6', 1.2, ' opacity=".34"');
-    s += cierre(p, l, luz, luz2, silCentro);
+
+    // Narrativa ambiental MESO (escena congelada en la plaza: banca colonial y
+    // vecinos con poncho y guitarra que pasan de resguardarse con una vela a festejar)
+    const banca = R(84, 504, 34, 3, '#2d3448') + R(88, 507, 2.5, 7, '#1d2230') + R(111, 507, 2.5, 7, '#1d2230') +
+      R(85, 498, 32, 2.5, '#3b435c');
+    const meso1 = G('m1', l,
+      banca +
+      // vecinos acurrucados junto a un frasco con vela en pleno apagón
+      P('M91 505 L95 493 L100 505Z', '#28324e') + C(95.5, 490.5, 2.6, '#1e2538') +
+      P('M102 505 L106 494 L111 505Z', '#35294a') + C(106.5, 491.5, 2.5, '#1e2538') +
+      C(101, 502, 1.6, '#ffcf70') + C(101, 502, 7, 'url(#' + p + 'lamp)', ' opacity=".55"') +
+      E(116, 503, 2.5, 4.5, '#5b3a24', ' transform="rotate(18 116 503)"'));
+    const meso2 = G('m2', l,
+      banca +
+      P('M92 505 L96 489 L101 505Z', '#3a4c7a') + C(96.5, 486.5, 2.7, '#d8b48a') +
+      P('M104 505 L108 490 L113 505Z', '#6e3b5e') + C(108.5, 487.5, 2.6, '#d8b48a') +
+      E(100, 496, 2.6, 4.4, '#8c5832', ' transform="rotate(-24 100 496)"'));
+    const meso3 = G('m3', l,
+      banca +
+      '<g class="baila">' +
+        P('M92 505 L96 488 L101 505Z', '#4d66a3') + C(96.5, 485.5, 2.7, '#ffe0b8') +
+        P('M104 505 L109 489 L114 505Z', '#9e4770') + C(109, 486.5, 2.6, '#ffe0b8') +
+        E(100, 495, 2.7, 4.5, '#b8763e', ' transform="rotate(-28 100 495)"') +
+      '</g>' +
+      nota(104, 476, 0.9, '#ffd479') + nota(115, 470, 0.75, '#ffe9a8'));
+
+    // Narrativa ambiental MICRO (detalles breves opcionales por fase del Cap. 1):
+    // F1 farol izquierdo chisporroteando · F2-F3 vela que se asoma a un balcón · F4-F5 aves nocturnas hacia la Catedral
+    const micro =
+      '<g class="micro-f1">' +
+        C(22, 389, 22, 'url(#' + p + 'lamp)', ' opacity=".55"') +
+        P('M16 397 H28 L25 381 H19Z', '#ffd98a', ' opacity=".85"') +
+      '</g>' +
+      '<g class="micro-f23">' +
+        R(124, 456, 8, 2, '#3d4866') + C(128, 453, 1.7, '#ffe29a') +
+        C(128, 453, 10, 'url(#' + p + 'lamp)', ' opacity=".65"') +
+      '</g>' +
+      '<g class="micro-f45"><g class="vuela2">' +
+        L('M52 366 q4 -4 8 0 q4 -4 8 0', '#cfe0ff', 1.3, ' opacity=".7"') +
+        L('M68 358 q3 -3 6 0 q3 -3 6 0', '#cfe0ff', 1.1, ' opacity=".6"') +
+      '</g></g>';
+
+    s += cierre(p, l, luz, luz2, silCentro, meso1 + meso2 + meso3 + micro);
     return s;
   }
 
@@ -607,6 +650,11 @@
       '#paisaje[data-animo="3"] .baila{animation-duration:1.1s}',
       '#paisaje[data-animo="3"] .bob{animation-duration:1.4s}',
       '#paisaje[data-animo="3"] .ond{animation-duration:1.3s}',
+      '@keyframes pz-spark{0%,100%{opacity:.08}18%{opacity:.85}24%{opacity:.12}62%{opacity:.7}68%{opacity:.15}}',
+      '#paisaje .micro-f1,#paisaje .micro-f23,#paisaje .micro-f45{opacity:0;transition:opacity .6s ease}',
+      '#paisaje[data-fase="1"] .micro-f1{opacity:1;animation:pz-spark 1.9s linear infinite}',
+      '#paisaje[data-fase="2"] .micro-f23,#paisaje[data-fase="3"] .micro-f23{opacity:1}',
+      '#paisaje[data-fase="4"] .micro-f45,#paisaje[data-fase="5"] .micro-f45{opacity:1}',
       '@media (prefers-reduced-motion:reduce){#paisaje *{animation:none!important}}'
     ].join('\n');
 
@@ -666,7 +714,13 @@
     };
 
     Paisaje.reposo = function () {
+      root.removeAttribute('data-fase');
       montar('chulla', 0.3, false);
+    };
+
+    Paisaje.fase = function (id) {
+      if (id) root.setAttribute('data-fase', String(id));
+      else root.removeAttribute('data-fase');
     };
 
     /* Barras = espacio libre a los lados del lienzo; el fondo de teclas ocupa el lienzo. */
