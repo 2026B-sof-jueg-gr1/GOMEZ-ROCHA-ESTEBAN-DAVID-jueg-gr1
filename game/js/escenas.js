@@ -15,13 +15,13 @@
       id: 'chulla', name: 'PLAZA GRANDE', song: 'El Chulla Quiteño',
       sub: 'Centro Histórico de Quito', file: 'audio/chulla-quiteno-letra_hzqT8Idu.mp3',
       length: 72, color: 0xf2b33d, accent: 0xd62828,
-      intro: 'La plaza duerme a oscuras. Cada golpe de tu tambor despierta una ventana, un farol, una cúpula.'
+      intro: 'La plaza duerme a oscuras.\nTu tambor despierta cada ventana y farol.'
     },
     jilguerito: {
       id: 'jilguerito', name: 'QUITO ANDINO', song: 'Jilguerito',
       sub: 'Yarina · Panecillo y Cruz Loma', file: 'audio/jilguerito_AVMUmdQx.mp3',
       length: 90, color: 0x46e6ff, accent: 0x1f9e7a,
-      intro: 'La luz sube desde la ciudad hacia los Andes. Sostén la nota y el horizonte se encenderá contigo.'
+      intro: 'La luz sube hacia los Andes.\nSostén la nota y enciende el horizonte.'
     }
   };
 
@@ -1006,15 +1006,10 @@
         fontStyle: 'bold'
       }).setOrigin(0.5).setDepth(6).setAlpha(0);
 
-      const cap1 = this.add.text(W / 2, 296, 'El Centro Histórico vuelve a respirar.', {
-        fontFamily: '"Segoe UI", sans-serif', fontSize: '14px', color: '#fff3dc',
-        align: 'center', wordWrap: { width: 300 }
-      }).setOrigin(0.5).setDepth(6).setAlpha(0);
-
-      const cap2 = this.add.text(W / 2, 340,
-        'Pero la luz todavía no alcanza las montañas.\nQuito necesita la energía de sus paisajes\ny de su gente.', {
-        fontFamily: '"Segoe UI", sans-serif', fontSize: '13px', color: '#cfe0f7',
-        align: 'center', wordWrap: { width: 300 }, lineSpacing: 6
+      const cap = this.add.text(W / 2, 326,
+        'El Centro Histórico vuelve a respirar,\npero la sombra aún cubre las cumbres.', {
+        fontFamily: '"Segoe UI", sans-serif', fontSize: '13.5px', color: '#fff3dc',
+        align: 'center', wordWrap: { width: 312 }, lineSpacing: 6
       }).setOrigin(0.5).setDepth(6).setAlpha(0);
 
       const unlock = this.add.text(W / 2, 398, 'SE DESBLOQUEÓ: JILGUERITO', {
@@ -1022,13 +1017,12 @@
         fontStyle: 'bold'
       }).setOrigin(0.5).setDepth(6).setAlpha(0);
 
-      this.tweens.add({ targets: frag, alpha: 1, scale: 1, duration: 900, delay: 2400, ease: 'Back.easeOut' });
+      this.tweens.add({ targets: frag, alpha: 1, scale: 1, duration: 900, delay: 1800, ease: 'Back.easeOut' });
       this.tweens.add({ targets: frag, angle: 360, duration: 12000, repeat: -1 });
-      this.tweens.add({ targets: frag, y: 204, duration: 1600, yoyo: true, repeat: -1, delay: 3300, ease: 'Sine.easeInOut' });
-      this.tweens.add({ targets: fragLabel, alpha: 1, duration: 800, delay: 2500 });
-      this.tweens.add({ targets: cap1, alpha: 1, y: 288, duration: 900, delay: 3000 });
-      this.tweens.add({ targets: cap2, alpha: 1, duration: 900, delay: 4200 });
-      this.tweens.add({ targets: unlock, alpha: 1, y: 390, duration: 900, delay: 5400, ease: 'Back.easeOut' });
+      this.tweens.add({ targets: frag, y: 204, duration: 1600, yoyo: true, repeat: -1, delay: 2700, ease: 'Sine.easeInOut' });
+      this.tweens.add({ targets: fragLabel, alpha: 1, duration: 700, delay: 1900 });
+      this.tweens.add({ targets: cap, alpha: 1, y: 318, duration: 800, delay: 2500 });
+      this.tweens.add({ targets: unlock, alpha: 1, y: 390, duration: 800, delay: 3600, ease: 'Back.easeOut' });
 
       window.AudioSys.light();
 
