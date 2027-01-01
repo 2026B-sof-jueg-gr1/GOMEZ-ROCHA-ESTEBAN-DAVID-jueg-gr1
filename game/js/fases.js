@@ -88,12 +88,26 @@
     ]
   };
 
+  const LLAVES = {
+    chulla: [
+      { id: 1, closePhase: 2, phases: [1, 2], minAcc: 0.50, name: 'Farol de Portales' },
+      { id: 2, closePhase: 3, phases: [3],    minAcc: 0.50, name: 'Farol del Cabildo' },
+      { id: 3, closePhase: 5, phases: [5],    minAcc: 0.55, name: 'Farol de Catedral' }
+    ]
+  };
+
   const Fases = {
     TABLAS,
+    LLAVES,
 
     /** Lista de fases del nivel ([] si el nivel no usa coreografía de Cap. 1). */
     tabla(levelId) {
       return TABLAS[levelId] || [];
+    },
+
+    /** Faroles-llave de validación orgánica por fase ([] si no aplica). */
+    llaves(levelId) {
+      return LLAVES[levelId] || [];
     },
 
     /** Fase activa en el segundo `t` (o null si el nivel no tiene tabla). */

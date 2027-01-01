@@ -91,6 +91,8 @@
       this._holdActive = [null, null, null, null];
       this._dIdx = 0;               // siguiente golpe de batería por reaccionar
       this.phases = window.Fases ? window.Fases.tabla(this.levelId) : [];
+      this.gateDefs = window.Fases ? window.Fases.llaves(this.levelId) : [];
+      this.gates = [];
       this.phase = null;
       this.phaseIndex = -1;
       this.firstVictoryDone = false;
@@ -318,6 +320,9 @@
         fontFamily: '"Trebuchet MS", sans-serif', fontSize: '12px',
         color: dim
       }).setOrigin(1, 0.5).setDepth(6);
+
+      // faroles-llave (validación orgánica al cierre de F2, F3 y F5)
+      this.buildGateLanterns();
 
       // progreso de la canción (línea fina superior)
       this.songBar = this.add.graphics().setDepth(6);
@@ -606,6 +611,7 @@
 
       n.state = 1;
       n.hitTime = tp;
+      n.judge = q;
       this.hits++;
       this.streak++;
       if (this.streak > this.maxStreak) this.maxStreak = this.streak;
@@ -994,7 +1000,72 @@
       if (this.pads) {
         for (let c = 0; c < COLS; c++) this.drawPad(c, this._press[c]);
       }
+      if (next.id > 1) this.evaluateGates(next.id - 1);
       this.events.emit('phasechange', next, prev);
+    }
+
+    buildGateLanterns() {
+      this.gates = [];
+      if (!this.gateDefs || !this.gateDefs.length) return;
+      const span = 24;
+      const x0 = W / 2 - ((this.gateDefs.length - 1) * span) / 2;
+      for (let i = 0; i < this.gateDefs.length; i++) {
+        const def = this.gateDefs[i];
+        const x = x0 + i * span, y = 50;
+        const halo = this.add.circle(x, y, 11, 0xffb347, 0).setDepth(6.2);
+        const g = this.add.graphics().setDepth(6.3);
+        const gate = { def, x, y, g, halo, state: 'pending', acc: 0 };
+        this.gates.push(gate);
+        this.drawGateLantern(gate);
+      }
+    }
+
+    drawGateLantern(gate) {
+      const g = gate.g, x = gate.x, y = gate.y;
+      const lit = gate.state === 'lit', dim = gate.state === 'dim';
+      g.clear();
+      // herraje colonial del farol-llave
+      const iron = lit ? 0xffe09a : (dim ? 0x39445e : 0x5c6e91);
+      g.fillStyle(iron, lit ? 0.95 : 0.7);
+      g.fillTriangle(x - 6, y - 5, x + 6, y - 5, x, y - 10);
+      g.fillRect(x - 4, y + 6, 8, 2);
+      g.lineStyle(1.3, iron, lit ? 0.95 : 0.65);
+      g.strokeRoundedRect(x - 5, y - 5, 10, 11, 2);
+      if (lit) {
+        g.fillStyle(0xffd479, 0.95);
+        g.fillRoundedRect(x - 3.6, y - 3.6, 7.2, 8.2, 1.5);
+        g.fillStyle(0xffffff, 0.85);
+        g.fillCircle(x, y + 0.5, 2);
+      } else {
+        g.fillStyle(0x0b1226, dim ? 0.9 : 0.65);
+        g.fillRoundedRect(x - 3.6, y - 3.6, 7.2, 8.2, 1.5);
+      }
+    }
+
+    evaluateGates(closedPhaseId) {
+      if (!this.gates || !this.gates.length) return;
+      for (let i = 0; i < this.gates.length; i++) {
+        const gate = this.gates[i];
+        if (gate.state !== 'pending' || gate.def.closePhase > closedPhaseId) continue;
+        const pool = this.notes.filter(n => gate.def.phases.indexOf(n.phaseId) !== -1);
+        if (!pool.length) continue;
+        let sum = 0, hits = 0;
+        for (let k = 0; k < pool.length; k++) {
+          const q = pool[k].judge;
+          if (q === 'perfect') { sum += 1; hits++; }
+          else if (q === 'good') { sum += 0.75; hits++; }
+          else if (q === 'ok') { sum += 0.45; hits++; }
+        }
+        gate.acc = sum / pool.length;
+        gate.state = (hits > 0 && gate.acc >= gate.def.minAcc) ? 'lit' : 'dim';
+        this.drawGateLantern(gate);
+        if (gate.state === 'lit') {
+          gate.halo.setAlpha(0.42).setScale(0.6);
+          this.tweens.add({ targets: gate.halo, scale: 1.35, alpha: 0.24, duration: 420, ease: 'Back.easeOut' });
+          window.AudioSys.light();
+          if (this.brasas && !this.finished) this.brasas.emitParticleAt(gate.x, gate.y + 8, 5);
+        }
+      }
     }
 
     /* ================================================================== */
@@ -1268,6 +1339,7 @@
         }
       });
       this.streak = 0;
+      this.evaluateGates(99);
 
       // barrido final de luz
       this.lightTarget = 1;
