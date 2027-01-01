@@ -21,7 +21,9 @@
         t0: 0.0,
         t1: 7.2,
         minGap: 0.68,
-        targetDensity: 0.85
+        targetDensity: 0.85,
+        lanes: [0, 1],
+        kisho: 'introduccion'
       },
       {
         id: 2,
@@ -33,7 +35,9 @@
         t0: 7.2,
         t1: 14.4,
         minGap: 0.40,
-        targetDensity: 1.45
+        targetDensity: 1.45,
+        lanes: [0, 1, 2],
+        kisho: 'desarrollo'
       },
       {
         id: 3,
@@ -45,7 +49,10 @@
         t0: 14.4,
         t1: 43.2,
         minGap: 0,
-        targetDensity: 2.0
+        targetDensity: 2.0,
+        lanes: [0, 1, 2, 3],
+        kisho: 'giro',
+        allowOffbeat: true
       },
       {
         id: 4,
@@ -57,7 +64,9 @@
         t0: 43.2,
         t1: 57.6,
         minGap: 0.78,
-        targetDensity: 1.0
+        targetDensity: 1.0,
+        lanes: [0, 1, 2, 3],
+        kisho: 'respiro'
       },
       {
         id: 5,
@@ -69,7 +78,10 @@
         t0: 57.6,
         t1: 72.0,
         minGap: 0,
-        targetDensity: 2.0
+        targetDensity: 2.0,
+        lanes: [0, 1, 2, 3],
+        kisho: 'cierre',
+        allowOffbeat: true
       }
     ]
   };
@@ -124,7 +136,35 @@
         }
         for (let k = 0; k < kept.length; k++) out.push(kept[k]);
       }
-      out.forEach((n, idx) => { n.idx = idx; });
+
+      // Una novedad a la vez + Kishōtenketsu:
+      // F1 usa D/F (0,1), F2 incorpora J (2), F3 abre K (3) + giro de contratiempos.
+      const seenLane = [false, false, false, false];
+      let prevCol = -1;
+      for (let idx = 0; idx < out.length; idx++) {
+        const n = out[idx];
+        const ph = list[(n.phaseId || 1) - 1] || list[0];
+        const allowed = ph.lanes || [0, 1, 2, 3];
+        if (allowed.indexOf(n.c) === -1) {
+          // lleva la nota al carril permitido más cercano evitando repetir el anterior
+          let cand = allowed[allowed.length - 1];
+          if (cand === prevCol && allowed.length > 1) cand = allowed[allowed.length - 2];
+          n.c = cand;
+        } else if (ph.id <= 2 && n.c === prevCol && allowed.length > 1) {
+          // en aprendizaje inicial alterna dedos para lectura limpia
+          for (let a = 0; a < allowed.length; a++) {
+            if (allowed[a] !== prevCol) { n.c = allowed[a]; break; }
+          }
+        }
+        if (!seenLane[n.c]) {
+          seenLane[n.c] = true;
+          n.firstOfLane = true;
+        }
+        const dtPrev = idx > 0 ? (n.t - out[idx - 1].t) : 9;
+        n.offbeat = !!(ph.allowOffbeat && dtPrev < 0.34);
+        n.idx = idx;
+        prevCol = n.c;
+      }
       return out;
     }
   };
