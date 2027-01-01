@@ -39,7 +39,8 @@
         targetDensity: 1.45,
         lanes: [0, 1, 2],
         kisho: 'desarrollo',
-        safeFail: true
+        safeFail: true,
+        safeMarginEnd: 1.05
       },
       {
         id: 3,
@@ -132,8 +133,9 @@
       const out = [];
       for (let p = 0; p < list.length; p++) {
         const ph = list[p];
+        const hi = ph.t1 - (ph.safeMarginEnd || 0);
         const seg = notes.filter(n =>
-          n.t >= ph.t0 && (p === list.length - 1 ? n.t <= ph.t1 + 0.5 : n.t < ph.t1)
+          n.t >= ph.t0 && (p === list.length - 1 ? n.t <= ph.t1 + 0.5 : n.t < hi)
         );
         const mg = ph.minGap || 0;
         const kept = [];

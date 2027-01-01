@@ -96,6 +96,7 @@
       this.phase = null;
       this.phaseIndex = -1;
       this.firstVictoryDone = false;
+      this.safeFramingShown = false;
     }
 
     /* ------------------------------------------------------------------ */
@@ -242,6 +243,9 @@
 
       // estela de migas de pan (conecta notas iniciales para guiar la mirada)
       this.breadcrumbGfx = this.add.graphics().setDepth(4.8);
+      // franja superior de previsualización segura (2 s antes del conflicto)
+      this.safeFrameBar = this.add.rectangle(W / 2, 74, W - 4, 26, 0xff9f43, 0)
+        .setDepth(4.7).setBlendMode('ADD');
     }
 
     isLaneActive(col) {
@@ -1004,6 +1008,35 @@
       this.events.emit('phasechange', next, prev);
     }
 
+    /** Safe framing: 2 s antes de F3 anuncia en zona segura el nuevo reto y el 4.º carril. */
+    checkSafeFraming(t) {
+      if (this.safeFramingShown || !this.phases || this.phases.length < 3) return;
+      const f3 = this.phases[2];
+      if (t >= f3.t0 - 2.0 && t < f3.t0) {
+        this.safeFramingShown = true;
+        window.AudioSys.whoosh();
+        if (this.safeFrameBar) {
+          this.tweens.add({
+            targets: this.safeFrameBar,
+            fillAlpha: { from: 0, to: 0.26 },
+            duration: 480,
+            yoyo: true,
+            repeat: 1
+          });
+        }
+        // pre-aviso de 2 s en el 4.º receptor (K) antes de que entre en juego
+        if (this.keyLabels && this.keyLabels[3]) {
+          this.tweens.add({
+            targets: this.keyLabels[3],
+            alpha: { from: 0.16, to: 0.65 },
+            duration: 450,
+            yoyo: true,
+            repeat: 1
+          });
+        }
+      }
+    }
+
     buildGateLanterns() {
       this.gates = [];
       if (!this.gateDefs || !this.gateDefs.length) return;
@@ -1088,6 +1121,7 @@
 
       const p = Phaser.Math.Clamp(this.songTime / this.pattern.duration, 0, 1);
       this.updatePhase(this.songTime);
+      this.checkSafeFraming(this.songTime);
       this.drawSongBar(p);
 
       // pulso de negra según el tempo medido
