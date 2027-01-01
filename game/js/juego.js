@@ -305,6 +305,10 @@
       bg.fillRoundedRect(barX, barY - 6, barW, 12, 6);
       bg.lineStyle(1, 0xffffff, 0.18);
       bg.strokeRoundedRect(barX, barY - 6, barW, 12, 6);
+      // marca visual del objetivo inicial (umbral 40 % de luz)
+      const goalX = barX + barW * 0.40;
+      bg.lineStyle(1.4, 0xffd479, 0.65);
+      bg.lineBetween(goalX, barY - 8, goalX, barY + 8);
 
       this.barFill = this.add.graphics().setDepth(6.1);
       this.barGlow = this.add.rectangle(barX, barY, 1, 12, 0xfff0c0, 0.0).setOrigin(0, 0.5).setDepth(6.2);
@@ -361,11 +365,40 @@
 
     drawSongBar(p) {
       const g = this.songBar;
+      const cl = Phaser.Math.Clamp(p, 0, 1);
       g.clear();
-      g.fillStyle(0xffffff, 0.10);
-      g.fillRect(0, 0, W, 3);
-      g.fillStyle(this.cfg.color, 0.85);
-      g.fillRect(0, 0, W * Phaser.Math.Clamp(p, 0, 1), 3);
+      if (!this.phases || !this.phases.length) {
+        g.fillStyle(0xffffff, 0.10);
+        g.fillRect(0, 0, W, 3);
+        g.fillStyle(this.cfg.color, 0.85);
+        g.fillRect(0, 0, W * cl, 3);
+        return;
+      }
+
+      const dur = this.pattern.duration || 72;
+      const colors = [0x46e6ff, 0x7be0b8, 0xff9f43, 0x9b7bff, 0xffd479];
+      for (let i = 0; i < this.phases.length; i++) {
+        const ph = this.phases[i];
+        const x0 = (ph.t0 / dur) * W;
+        const x1 = (ph.t1 / dur) * W;
+        const segW = Math.max(1, x1 - x0 - 1.5);
+        const isCurrent = this.phase && this.phase.id === ph.id;
+        g.fillStyle(0xffffff, isCurrent ? 0.18 : 0.08);
+        g.fillRect(x0, 0, segW, 4);
+
+        const curX = cl * W;
+        if (curX > x0) {
+          const fillW = Math.min(segW, curX - x0);
+          g.fillStyle(colors[i % colors.length], isCurrent ? 0.98 : 0.78);
+          g.fillRect(x0, 0, fillW, 4);
+        }
+        // hito divisor entre fases
+        if (i > 0) {
+          const reached = cl * dur >= ph.t0;
+          g.fillStyle(reached ? 0xfff0c0 : 0x5c6e91, reached ? 0.95 : 0.55);
+          g.fillCircle(x0, 3.5, reached ? 2.4 : 1.6);
+        }
+      }
     }
 
     /* ------------------------------ héroe ----------------------------- */
@@ -1004,8 +1037,25 @@
       if (this.pads) {
         for (let c = 0; c < COLS; c++) this.drawPad(c, this._press[c]);
       }
-      if (next.id > 1) this.evaluateGates(next.id - 1);
+      if (next.id > 1) {
+        this.evaluateGates(next.id - 1);
+        this.pulseMilestone(next);
+      }
       this.events.emit('phasechange', next, prev);
+    }
+
+    pulseMilestone(ph) {
+      const dur = (this.pattern && this.pattern.duration) || 72;
+      const x = Phaser.Math.Clamp((ph.t0 / dur) * W, 8, W - 8);
+      const dot = this.add.circle(x, 4, 4, 0xfff0c0, 0.95).setDepth(7.6);
+      this.tweens.add({
+        targets: dot,
+        scale: 3.2,
+        alpha: 0,
+        duration: 460,
+        ease: 'Quad.easeOut',
+        onComplete: () => dot.destroy()
+      });
     }
 
     /** Safe framing: 2 s antes de F3 anuncia en zona segura el nuevo reto y el 4.º carril. */
