@@ -710,9 +710,16 @@
       this.tweens.add({ targets: this.hitLine, alpha: { from: 1, to: 0.55 }, duration: 90 });
     }
 
+    isSafeFail(n) {
+      if (!this.phases || !this.phases.length) return false;
+      const ph = (n && n.phaseId) ? this.phases[n.phaseId - 1] : this.phase;
+      return !!(ph && ph.safeFail);
+    }
+
     /* ------------------------------ fallos ----------------------------- */
     missNote(n) {
       n.state = 2;
+      const safe = this.isSafeFail(n);
       if (n.hold) {
         if (n.obj) {
           this.tweens.add({
@@ -720,20 +727,25 @@
             alpha: 0, duration: 220, onComplete: () => this.destroyNote(n)
           });
         }
-      } else {
+      } else if (n.obj) {
         this.tweens.add({
           targets: n.obj,
           alpha: 0, y: n.obj.y + 16, duration: 220,
           onComplete: () => this.destroyNote(n)
         });
       }
+      if (n.glow) {
+        this.tweens.add({ targets: n.glow, alpha: 0, duration: 180 });
+      }
       this.misses++;
-      this.streak = 0;
-      this.consecutiveMiss++;
-      this.heroe.hurt();
-      window.AudioSys.miss();
-      this.lightTarget = Math.max(0, this.lightTarget - 0.009);
-      this.showJudge('miss');
+      if (!safe) {
+        this.streak = 0;
+        this.consecutiveMiss++;
+        this.heroe.hurt();
+        window.AudioSys.miss();
+        this.lightTarget = Math.max(0, this.lightTarget - 0.009);
+        this.showJudge('miss');
+      }
       this.updateScoreUi();
     }
 
@@ -1084,7 +1096,12 @@
         // fallo por tiempo
         if (n.state === 0 && tNow > n.t + n.win.ok) {
           if (n.obj) this.missNote(n);
-          else { n.state = 2; this.misses++; this.streak = 0; this.consecutiveMiss++; this.updateScoreUi(); }
+          else {
+            n.state = 2;
+            this.misses++;
+            if (!this.isSafeFail(n)) { this.streak = 0; this.consecutiveMiss++; }
+            this.updateScoreUi();
+          }
         }
         // sostenida abandonada
         if (n.state === 3 && n.obj && tNow > n.end + 0.02) {

@@ -23,7 +23,8 @@
         minGap: 0.68,
         targetDensity: 0.85,
         lanes: [0, 1],
-        kisho: 'introduccion'
+        kisho: 'introduccion',
+        safeFail: true
       },
       {
         id: 2,
@@ -37,7 +38,8 @@
         minGap: 0.40,
         targetDensity: 1.45,
         lanes: [0, 1, 2],
-        kisho: 'desarrollo'
+        kisho: 'desarrollo',
+        safeFail: true
       },
       {
         id: 3,
