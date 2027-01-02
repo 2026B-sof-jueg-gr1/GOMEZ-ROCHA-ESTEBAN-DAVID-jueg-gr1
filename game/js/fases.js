@@ -10,6 +10,53 @@
   'use strict';
 
   const TABLAS = {
+    vadim: [
+      {
+        id: 1,
+        key: 'seguro',
+        name: 'El Concierto',
+        zone: 'Tarima encendida',
+        emotion: 'Alegría',
+        reward: 'Primer pulso',
+        t0: 0.0,
+        t1: 5.0,
+        minGap: 0,
+        targetDensity: 0.8,
+        lanes: [0, 1],
+        kisho: 'introduccion',
+        safeFail: true
+      },
+      {
+        id: 2,
+        key: 'interaccion',
+        name: 'La Banda',
+        zone: 'Compás compartido',
+        emotion: 'Confianza',
+        reward: 'Primera victoria',
+        t0: 5.0,
+        t1: 10.0,
+        minGap: 0,
+        targetDensity: 1.4,
+        lanes: [0, 1, 2],
+        kisho: 'desarrollo',
+        safeFail: true
+      },
+      {
+        id: 3,
+        key: 'enganche',
+        name: 'Enganche',
+        zone: 'Clímax festivo',
+        emotion: 'Euforia',
+        reward: 'Antes del apagón',
+        t0: 10.0,
+        t1: 15.3,
+        minGap: 0,
+        targetDensity: 1.2,
+        lanes: [0, 1, 2],
+        kisho: 'cierre',
+        safeFail: true
+      }
+    ],
     chulla: [
       {
         id: 1,
@@ -184,15 +231,18 @@
           seenLane[n.c] = true;
           n.firstOfLane = true;
         }
+        if (levelId === 'vadim' && n.hold) {
+          // las sostenidas del nivel 1 son indulgentes (enganche sin castigo)
+          n.powerTaste = true;
+        }
         const dtPrev = idx > 0 ? (n.t - out[idx - 1].t) : 9;
         n.offbeat = !!(ph.allowOffbeat && dtPrev < 0.34);
         n.idx = idx;
         prevCol = n.c;
       }
 
-      // Sabor del poder: en el Mini-clímax (F5) convierte una nota con aire
-      // suficiente (>= 0.82 s antes de la siguiente) en una nota sostenida breve,
-      // adelantando sin riesgo la mecánica protagonista del Capítulo 2 (Jilguerito).
+      // Sabor del poder: en el Mini-clímax (F5) de Plaza Grande convierte una nota
+      // con aire suficiente (>= 0.82 s antes de la siguiente) en sostenida breve.
       for (let idx = 0; idx < out.length - 1; idx++) {
         const n = out[idx];
         if (n.phaseId === 5 && !n.hold) {

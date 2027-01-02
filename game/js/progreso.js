@@ -10,7 +10,7 @@
   const KEY = 'elultimochulla.v1';
 
   const DEFAULT = {
-    unlocked: { chulla: true, jilguerito: false },
+    unlocked: { vadim: true, chulla: false, jilguerito: false },
     best: {},          // mejor puntuacion por nivel
     bestLight: {},     // mejor % de luz por nivel
     completed: {},     // nivel completado al menos una vez
@@ -57,6 +57,8 @@
         state.completed[level] = true;
         const total = (state.completed.chulla ? 1 : 0) + (state.completed.jilguerito ? 1 : 0);
         state.fragments = total;
+        // recorrido: vadim (El Concierto) -> chulla (Plaza Grande) -> jilguerito (Quito Andino)
+        if (level === 'vadim') state.unlocked.chulla = true;
         if (level === 'chulla') state.unlocked.jilguerito = true;
       }
       this.save();

@@ -1,89 +1,155 @@
 <!DOCTYPE html>
-<html lang="es"><head><meta charset="utf-8"><title>Análisis del bajo (vadim)</title></head>
+<html lang="es"><head><meta charset="utf-8"><title>Analisis del bajo (vadim)</title></head>
 <body style="font:12px monospace;background:#111;color:#ddd">
 <!--
   Herramienta de desarrollo (no se carga en el juego).
-  Decodifica con Web Audio el stem de bajo y la mezcla completa de "vadim",
-  mide los ataques del bajo y calcula el tempo. Sirve desde la raíz del repo:
-      python -m http.server 8000   ->   http://localhost:8000/game/tools/analizar_bajo.html
-  Parámetros: ?t0=<s>&t1=<s> limita la lista de ataques a esa ventana.
-  El resultado (JSON en #out) alimenta game/js/intro_vadim.js.
+  Decodifica con Web Audio el stem de bajo y la mezcla de "vadim", mide los ataques
+  del bajo, calcula el tempo, comprueba la alineacion stem/mezcla y genera el nivel 1
+  (version facil) en game/js/nivel_vadim.js.
+
+  Uso (desde la raiz del repo, con cualquier servidor estatico):
+      python -m http.server 8000  ->  http://localhost:8000/game/tools/analizar_bajo.html
+  El resultado (JSON) queda en #out y en window.__RESULT__.
+  Parametros opcionales: ?t0=<s>&t1=<s> limita la lista cruda de ataques.
 -->
-<pre id="out">analizando…</pre>
+<pre id="out">analizando...</pre>
 <script>
 (async () => {
   const q = new URLSearchParams(location.search);
-  const STEM = '../audio/audio [bass] - vadim.mp3';
-  const MIX = '../audio/vadim_makes_sound-atlas-ecuador-596167.mp3';
+  const STEM = '../audio/audio [bass] - vadim .mp3';
+  const MIX = '../audio/vadim-makes-sound-atlas-ecuador.mp3';
   const ctx = new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(1, 44100, 44100);
   const dec = async u => ctx.decodeAudioData(await (await fetch(encodeURI(u))).arrayBuffer());
-
   const bass = await dec(STEM), mix = await dec(MIX);
-  const sr = bass.sampleRate, x = bass.getChannelData(0);
+  const sr = bass.sampleRate;
 
-  // envolvente de baja frecuencia (filtro 1 polo ~180 Hz sobre la señal rectificada)
-  const hop = Math.round(sr * 0.005);
-  const a = Math.exp(-2 * Math.PI * 180 / sr);
-  let y = 0; const env = [];
-  for (let i = 0; i < x.length; i += hop) {
-    let s = 0;
-    for (let j = i; j < Math.min(x.length, i + hop); j++) { y = (1 - a) * Math.abs(x[j]) + a * y; s += y; }
-    env.push(s / hop);
+  // envolvente de baja frecuencia: |x| filtrada con 1 polo (~180 Hz), promediada cada 5 ms
+  const HOP = 0.005;
+  function envelope(buf) {
+    const x = buf.getChannelData(0), hop = Math.round(buf.sampleRate * HOP);
+    const a = Math.exp(-2 * Math.PI * 180 / buf.sampleRate);
+    let y = 0; const env = [];
+    for (let i = 0; i < x.length; i += hop) {
+      let s = 0;
+      for (let j = i; j < Math.min(x.length, i + hop); j++) { y = (1 - a) * Math.abs(x[j]) + a * y; s += y; }
+      env.push(s / hop);
+    }
+    return env;
   }
+  const env = envelope(bass), envMix = envelope(mix);
+
+  // alineacion stem/mezcla: retraso (s) que maximiza la correlacion de las envolventes graves
+  const z = e => { const m = e.reduce((p, c) => p + c, 0) / e.length; const sd = Math.sqrt(e.reduce((p, c) => p + (c - m) * (c - m), 0) / e.length) || 1; return e.map(v => (v - m) / sd); };
+  const zs = z(env), zm = z(envMix);
+  let bestLag = 0, bestCorr = -9;
+  for (let L = -120; L <= 120; L++) {   // +-0.6 s
+    let s = 0, n = 0;
+    for (let i = 0; i < zs.length; i++) { const k = i + L; if (k >= 0 && k < zm.length) { s += zs[i] * zm[k]; n++; } }
+    s /= n; if (s > bestCorr) { bestCorr = s; bestLag = L; }
+  }
+  // bestLag > 0: el contenido del stem aparece bestLag*5 ms MAS TARDE en la mezcla
+  const alignSec = +(bestLag * HOP).toFixed(3);
+
+  // ataques: subida de energia (dB) frente a los ~60 ms previos, con picos separados >= 140 ms
   const db = env.map(v => Math.log(1e-6 + v));
-  const dt = hop / sr;
-  // flujo: subida de energía frente a los ~60 ms previos
-  const lag = Math.round(0.06 / dt);
+  const lag = Math.round(0.06 / HOP);
   const flux = db.map((v, i) => Math.max(0, v - (i >= lag ? db[i - lag] : v)));
-  const sm = flux.map((_, i) => {
-    let s = 0, c = 0;
-    for (let k = -2; k <= 2; k++) if (flux[i + k] !== undefined) { s += flux[i + k]; c++; }
-    return s / c;
-  });
-  const sorted = [...sm].sort((p, q2) => p - q2);
+  const sm = flux.map((_, i) => { let s = 0, c = 0; for (let k = -2; k <= 2; k++) if (flux[i + k] !== undefined) { s += flux[i + k]; c++; } return s / c; });
+  const sorted = [...sm].sort((p, r) => p - r);
   const thr = Math.max(0.35, sorted[Math.floor(sorted.length * 0.93)] * 0.6);
-  const minGap = 0.14;
   const onsets = [];
   for (let i = 2; i < sm.length - 2; i++) {
     if (sm[i] >= thr && sm[i] >= sm[i - 1] && sm[i] > sm[i + 1]) {
-      const t = i * dt;
-      if (!onsets.length || t - onsets[onsets.length - 1].t >= minGap) {
-        // pico real de la envolvente en los 90 ms siguientes
+      const t = i * HOP;
+      if (!onsets.length || t - onsets[onsets.length - 1].t >= 0.14) {
         let bi = i, bv = env[i];
-        for (let k = i; k < Math.min(env.length, i + Math.round(0.09 / dt)); k++) if (env[k] > bv) { bv = env[k]; bi = k; }
-        onsets.push({ t: +t.toFixed(3), pk: +(bi * dt).toFixed(3), s: +sm[i].toFixed(2), a: +bv.toFixed(4) });
+        for (let k = i; k < Math.min(env.length, i + Math.round(0.09 / HOP)); k++) if (env[k] > bv) { bv = env[k]; bi = k; }
+        onsets.push({ t: +t.toFixed(3), pk: +(bi * HOP).toFixed(3), s: +sm[i].toFixed(2), a: +bv.toFixed(4) });
       }
     }
   }
-  // tempo: autocorrelación de los ataques (60-180 BPM)
-  const grid = Math.round(1 / 0.01);
-  const act = new Float32Array(Math.ceil(bass.duration * grid) + 2);
+  // tiempo percibido del golpe = punto medio entre inicio y pico de la envolvente
+  onsets.forEach(o => { o.h = +((o.t + o.pk) / 2).toFixed(3); });
+
+  // tempo (autocorrelacion de ataques 60-180 BPM) y perSec
+  const grid = 100, act = new Float32Array(Math.ceil(bass.duration * grid) + 2);
   onsets.forEach(o => act[Math.round(o.t * grid)] += o.s);
-  let best = 0, bestLag = 0;
-  for (let L = Math.round(60 / 180 * grid); L <= Math.round(60 / 60 * grid); L++) {
+  let best = 0, bestL = 0;
+  for (let L = Math.round(60 / 180 * grid); L <= grid; L++) {
     let s = 0; for (let i = 0; i + L < act.length; i++) s += act[i] * act[i + L];
-    if (s > best) { best = s; bestLag = L; }
+    if (s > best) { best = s; bestL = L; }
   }
-  // ataques por segundo (para elegir el tramo)
   const perSec = [];
   for (let s = 0; s < Math.ceil(bass.duration); s++) perSec.push(onsets.filter(o => o.t >= s && o.t < s + 1).length);
-  // Selección de la intro jugable: ventana de 8 s que arranca con la entrada del bajo (~4.2 s),
-  // solo ataques claros (s >= 0.9), separados >= 0.3 s (si chocan gana el más fuerte) y
-  // alternando los carriles D (0) y F (1): una sola novedad a la vez.
-  const I0 = 4.0, I1 = 12.2, MINS = 0.9, GAP = 0.3;
-  const sel = [];
-  onsets.filter(o => o.t >= I0 && o.t <= I1 && o.s >= MINS).forEach(o => {
-    const n = { t: +(((o.t + o.pk) / 2)).toFixed(3), s: o.s };
-    const last = sel[sel.length - 1];
-    if (last && n.t - last.t < GAP) { if (n.s > last.s) sel[sel.length - 1] = n; } else sel.push(n);
-  });
-  const intro = sel.map((n, i) => ({ t: n.t, c: i % 2, s: +Math.min(1.5, 0.5 + n.s / 5).toFixed(2) }));
+
   const t0 = parseFloat(q.get('t0') || '0'), t1 = parseFloat(q.get('t1') || '1e9');
+
+  /* ------------------------------------------------------------------ *
+   *  NIVEL 1 — "El Concierto" (version facil, 15 s jugables)
+   *  La musica arranca en START (s del audio); el tiempo de las notas es
+   *  relativo a ese instante (igual que el reloj del juego).
+   *  Fases (una novedad a la vez): A carriles D/F · B suma J · C enganche:
+   *  mas densidad y 2 notas sostenidas indulgentes.
+   * ------------------------------------------------------------------ */
+  const START = 3.0, PLAY = 15.0, UNIT = 0.8;
+  const FASES = [
+    { a: 0,  b: 5,  minS: 1.0, gap: 0.45, lanes: [0, 1] },
+    { a: 5,  b: 10, minS: 0.6, gap: 0.38, lanes: [0, 1, 2, 1] },
+    { a: 10, b: 15, minS: 0.5, gap: 0.38, lanes: [0, 1, 2, 1, 0, 2] }
+  ];
+  const faseDe = t => FASES.find(f => t >= f.a && t < f.b) || FASES[FASES.length - 1];
+  const sel = [];
+  onsets.forEach(o => {
+    const t = +(o.h - START).toFixed(3);
+    if (t < 1.0 || t >= PLAY - 0.6) return;
+    const f = faseDe(t);
+    if (o.s < f.minS) return;
+    const last = sel[sel.length - 1];
+    if (last && t - last.t < f.gap) { if (o.s > last.s) sel[sel.length - 1] = { t, s: o.s }; }
+    else sel.push({ t, s: o.s });
+  });
+  // dos notas sostenidas (el "enganche"): las mas fuertes de la fase C con >= 0.85 s de aire hasta la siguiente
+  const holds = new Set();
+  sel.map((n, i) => ({ n, i, gap: (sel[i + 1] ? sel[i + 1].t : PLAY) - n.t }))
+    .filter(x => x.n.t >= 10 && x.gap >= 0.7)
+    .sort((p, r) => r.n.s - p.n.s)
+    .forEach(x => { if (holds.size < 2 && !holds.has(x.i - 1) && !holds.has(x.i + 1)) holds.add(x.i); });
+  const cuenta = {};
+  const notas = sel.map((n, i) => {
+    const f = faseDe(n.t), k = FASES.indexOf(f);
+    cuenta[k] = (cuenta[k] || 0);
+    const c = f.lanes[cuenta[k]++ % f.lanes.length];
+    const o = { t: n.t, c, k: holds.has(i) ? 'hold' : 'tap', s: +Math.min(1.5, 0.5 + n.s / 5).toFixed(2) };
+    if (o.k === 'hold') o.d = +Math.min(0.7, ((sel[i + 1] ? sel[i + 1].t : PLAY) - n.t) - 0.35).toFixed(2);
+    return o;
+  });
+  // golpes graves para animar al bajista (todos los ataques, no solo los jugables)
+  const bajo = onsets.filter(o => o.s >= 0.5 && o.h - START > -0.5)
+    .map(o => ({ t: +(o.h - START).toFixed(3), s: +Math.min(1.5, 0.4 + o.s / 5).toFixed(2) }));
+  // fase del pulso de 75 BPM: mediana de (h mod 0.8) de los ataques fuertes
+  const fuertes = onsets.filter(o => o.s >= 1.5 && o.h > 4).map(o => ((o.h - START) % UNIT + UNIT) % UNIT).sort((p, r) => p - r);
+  const offset = +(fuertes[Math.floor(fuertes.length / 2)] || 0).toFixed(3);
+  const nivel = { bpm: 75, unit: UNIT, offset, duration: +(PLAY + 0.3).toFixed(2), playEnd: PLAY, startAt: START, notes: notas, bass: bajo };
+
+  const fila = n => '{ t: ' + n.t + ', c: ' + n.c + ", k: '" + n.k + "'" + (n.d ? ', d: ' + n.d : '') + ', s: ' + n.s + ' }';
+  const js = '/* ==========================================================================\n' +
+    '   NIVEL 1 - EL CONCIERTO (version facil) - generado desde el stem de bajo\n' +
+    '   Generado por tools/analizar_bajo.html (ataques medidos en "audio [bass] - vadim .mp3",\n' +
+    '   alineado con la mezcla vadim-makes-sound-atlas-ecuador.mp3: desfase ' + alignSec + ' s) - no editar a mano.\n\n' +
+    '   Tiempos relativos a startAt (s del audio donde arranca el nivel).\n' +
+    '   notes : ' + notas.length + ' notas (' + holds.size + ' sostenidas indulgentes)  |  bass : golpes graves que mueven al bajista\n' +
+    '   ========================================================================== */\n' +
+    'window.PATRONES = window.PATRONES || {};\nwindow.PATRONES.vadim = {\n' +
+    '  bpm: 75, unit: ' + UNIT + ', offset: ' + offset + ', duration: ' + nivel.duration + ', playEnd: ' + PLAY + ', startAt: ' + START + ',\n' +
+    '  notes: [\n' + notas.map(n => '    ' + fila(n) + ',').join('\n') + '\n  ],\n' +
+    '  bass: [' + bajo.map(b => '[' + b.t + ', ' + b.s + ']').join(', ') + ']\n};\n';
+
   const out = {
-    intro,
     stemDur: +bass.duration.toFixed(2), mixDur: +mix.duration.toFixed(2), sr,
-    bpm: +(60 / (bestLag / grid)).toFixed(1), beatSec: +(bestLag / grid).toFixed(3),
+    alignSec, alignCorr: +bestCorr.toFixed(3),
+    bpm: +(60 / (bestL / grid)).toFixed(1), beatSec: +(bestL / grid).toFixed(3),
     total: onsets.length, perSec,
+    nivel, js,
     onsets: onsets.filter(o => o.t >= t0 && o.t <= t1)
   };
   document.getElementById('out').textContent = JSON.stringify(out);

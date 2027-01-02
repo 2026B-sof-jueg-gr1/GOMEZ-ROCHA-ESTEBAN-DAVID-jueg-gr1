@@ -21,10 +21,10 @@ cp -R "$ROOT/game/js/." "$DIST/js/"
 cp "$ROOT/game/vendor/phaser.min.js" "$DIST/vendor/phaser.min.js"
 cp "$ROOT/game/vendor/PHASER-LICENSE.txt" "$DIST/vendor/PHASER-LICENSE.txt"
 
-# Solo las pistas activas en tiempo de ejecución (intro vadim, chulla y jilguerito).
+# Solo las pistas activas en tiempo de ejecución (nivel 1 vadim, nivel 2 chulla y nivel 3 jilguerito).
 cp "$ROOT/game/audio/chulla-quiteno-letra_hzqT8Idu.mp3" "$DIST/audio/"
 cp "$ROOT/game/audio/jilguerito_AVMUmdQx.mp3" "$DIST/audio/"
-cp "$ROOT/game/audio/vadim_makes_sound-atlas-ecuador-596167.mp3" "$DIST/audio/"
+cp "$ROOT/game/audio/vadim-makes-sound-atlas-ecuador.mp3" "$DIST/audio/"
 
 # ---------------------------- Validaciones ----------------------------
 fail() { echo "ERROR: $*" >&2; exit 1; }
@@ -51,8 +51,8 @@ while IFS= read -r ref; do
   [[ -f "$target" ]] || fail "Referencia local inexistente en dist/index.html: $ref"
 done < <(grep -oE '(src|href)="[^"]+"' "$DIST/index.html" | sed -E 's/^(src|href)="//; s/"$//')
 
-# Comprobar que los módulos de audio referenciados por escenas/intro están en dist.
-for audio in "chulla-quiteno-letra_hzqT8Idu.mp3" "jilguerito_AVMUmdQx.mp3" "vadim_makes_sound-atlas-ecuador-596167.mp3"; do
+# Comprobar que los módulos de audio referenciados por escenas/niveles están en dist.
+for audio in "chulla-quiteno-letra_hzqT8Idu.mp3" "jilguerito_AVMUmdQx.mp3" "vadim-makes-sound-atlas-ecuador.mp3"; do
   [[ -f "$DIST/audio/$audio" ]] || fail "Falta audio en dist: $audio"
   grep -rq "$audio" "$DIST/js/" || fail "js/ no referencia $audio"
 done

@@ -63,6 +63,8 @@
       this.cfg = cfg;
       this.pattern = window.PATRONES[this.levelId];
       this.isAndes = this.levelId === 'jilguerito';
+      this.isVadim = this.levelId === 'vadim';
+      this.isStory = !!(data && data.story);
       this.blockout = !!(window.Fases && window.Fases.isBlockout());
 
       // estado de la partida
@@ -76,8 +78,8 @@
       this.perfect = 0;
       this.good = 0;
       this.ok = 0;
-      this.light = 0;               // 0..1 progreso visual
-      this.lightTarget = 0;
+      this.light = this.isVadim ? 0.80 : 0;   // En El Concierto Quito empieza iluminado
+      this.lightTarget = this.isVadim ? 0.82 : 0;
       this.songTime = 0;
       this.finished = false;
       this.paused = false;
@@ -91,6 +93,8 @@
       this._cue = [0, 0, 0, 0];
       this._holdActive = [null, null, null, null];
       this._dIdx = 0;               // siguiente golpe de batería por reaccionar
+      this._bIdx = 0;               // siguiente golpe de bajo (nivel 1: Vadim)
+      this.banda = null;
       this.phases = window.Fases ? window.Fases.tabla(this.levelId) : [];
       this.gateDefs = window.Fases ? window.Fases.llaves(this.levelId) : [];
       this.gates = [];
@@ -153,7 +157,16 @@
       // de batería real más cercano y recibe su propia ventana de precisión
       this.drumHits = window.Bateria.hits(this.levelId);
       window.Bateria.anclar(this.notes, this.drumHits);
-      this.notes.forEach(n => { n.win = window.Bateria.ventanas(n.drum); });
+      const ws = (this.cfg && this.cfg.winScale) || 1;
+      this.notes.forEach(n => {
+        const w = window.Bateria.ventanas(n.drum);
+        n.win = ws === 1 ? w : {
+          perfect: w.perfect * ws,
+          good: w.good * ws,
+          ok: w.ok * ws,
+          miss: Math.min(WIN_MAX, w.miss * ws)
+        };
+      });
       if (window.Fases) {
         this.notes = window.Fases.moldearCurva(this.levelId, this.notes);
       }
@@ -440,8 +453,11 @@
 
     /* ------------------------------ héroe ----------------------------- */
     buildHero() {
-      const hx = this.isAndes ? 232 : 306;
-      const hy = this.isAndes ? 352 : 402;
+      const hx = this.isAndes ? 232 : (this.isVadim ? 316 : 306);
+      const hy = this.isAndes ? 352 : (this.isVadim ? 404 : 402);
+      if (this.isVadim && !this.blockout && window.Banda) {
+        this.banda = new window.Banda(this, { depth: 4.85 });
+      }
       if (this.blockout) {
         const box = this.add.rectangle(hx, hy - 18, 30, 44, 0x7b8596)
           .setStrokeStyle(2, 0xd8dee9).setDepth(5.05);
@@ -543,9 +559,11 @@
 
     /* ------------------------------ música ---------------------------- */
     startMusic() {
-      const t0 = this.pattern.offset ? 0 : 0;
+      const t0 = this.pattern.startAt || (this.cfg && this.cfg.startAt) || 0;
+      const endAt = this.pattern.playEnd ? t0 + this.pattern.playEnd : undefined;
       this.track = window.AudioSys.play(this.cfg.file, {
         startAt: t0,
+        endAt: endAt,
         fadeIn: 300,
         onEnd: () => this.finish(),
         onBlocked: () => {
@@ -752,8 +770,9 @@
       this.updateScoreUi();
 
       // Primera victoria temprana (0-14.4 s, equivalente escalado de 0-60 s):
-      // 6 aciertos iniciales despiertan de golpe el primer farol/ventana de la plaza
-      if (!this.firstVictoryDone && this.phases.length && tp <= 14.8 && this.hits >= 6) {
+      // 6 aciertos iniciales despiertan el primer farol/ventana (4 en El Concierto)
+      const fvNeed = this.isVadim ? 4 : 6;
+      if (!this.firstVictoryDone && this.phases.length && tp <= 14.8 && this.hits >= fvNeed) {
         this.triggerFirstVictory(col);
       }
 
@@ -818,6 +837,20 @@
       while (this._dIdx < h.length && h[this._dIdx][0] <= t) {
         const d = h[this._dIdx++];
         if (t - d[0] < 0.12 && d[2] >= 0.35) this.heroe.golpe(d[1], d[2]);
+      }
+    }
+
+    /** El bajista y el héroe siguen los golpes reales del stem de bajo en Vadim. */
+    driveBass() {
+      const b = this.pattern && this.pattern.bass;
+      if (!b || !b.length) return;
+      const t = this.songTime;
+      while (this._bIdx < b.length && b[this._bIdx][0] <= t) {
+        const d = b[this._bIdx++];
+        if (t - d[0] < 0.14) {
+          if (this.banda) this.banda.golpeBajo(d[1]);
+          if (this.heroe && this.heroe.golpe && d[1] >= 0.65) this.heroe.golpe(0, d[1]);
+        }
       }
     }
 
@@ -1150,6 +1183,7 @@
     checkSafeFraming(t) {
       if (this.safeFramingShown || !this.phases || this.phases.length < 3) return;
       const f3 = this.phases[2];
+      if (f3.key !== 'conflicto') return;
       if (t >= f3.t0 - 2.0 && t < f3.t0) {
         this.safeFramingShown = true;
         window.AudioSys.whoosh();
@@ -1279,7 +1313,11 @@
         this.heroe.beatPeriod = this.pattern.unit;
         this.heroe.update(dt, this.songTime);
         this.driveDrums();
+        this.driveBass();
         this.heroe.setEnergy(Phaser.Math.Linear(this.heroe.energy, Math.min(1, 0.18 + this.streak / 48), 0.06));
+      }
+      if (this.banda) {
+        this.banda.update(dt, this.songTime, this.beatPulse, this.energy);
       }
 
       this.updateComboUi();
@@ -1291,9 +1329,10 @@
         this.blockoutLabel.setText(tag);
       }
 
-      // fin por tiempo (por si el audio no dispara 'ended')
-      if (!this.finished && this.songTime >= this.pattern.duration - 0.05) {
-        this.finish();
+      // fin por tiempo (en El Concierto salta la animación de la Sombra cerca de los 15 s)
+      const endT = this.pattern.playEnd || this.pattern.duration;
+      if (!this.finished && this.songTime >= endT - 0.05) {
+        this.finish(this.isVadim ? true : undefined);
       }
     }
 
@@ -1422,7 +1461,8 @@
       const x = col * COL_W + COL_W / 2;
       this.brasas.emitParticleAt(x, HIT_Y - 12, 10);
 
-      const badge = this.add.text(W / 2, 272, '¡PRIMERA LUZ EN LA PLAZA!', {
+      const msg = this.isVadim ? '¡LA BANDA PRENDE QUITO!' : '¡PRIMERA LUZ EN LA PLAZA!';
+      const badge = this.add.text(W / 2, 272, msg, {
         fontFamily: '"Trebuchet MS", sans-serif',
         fontSize: '16px',
         color: '#ffd479',
@@ -1568,6 +1608,16 @@
 
       const isRecord = window.Progreso.completeLevel(this.levelId, this.resultado);
       this.resultado.record = isRecord;
+
+      // En El Concierto (nivel 1, ~15 s): la Sombra roba la luz de Quito y el héroe decide buscarla
+      if (this.isVadim) {
+        window.Progreso.set('seenIntro', true);
+        this.cameras.main.fadeOut(420, 4, 6, 14);
+        this.cameras.main.once('camerafadeoutcomplete', () => {
+          this.scene.start('RoboLuz', { resultado: this.resultado, story: this.isStory });
+        });
+        return;
+      }
 
       this.time.delayedCall(900, () => this.showResults());
     }
@@ -1757,6 +1807,7 @@
       window.AudioSys.stop(0);
       this.game.events.off(Phaser.Core.Events.BLUR, this._onBlur);
       if (this.heroe) { this.heroe.destroy(); this.heroe = null; }
+      if (this.banda) { this.banda.destroy(); this.banda = null; }
       if (this.brasas) this.brasas.destroy();
       if (this.sparks) this.sparks.destroy();
       if (this.dust) this.dust.destroy();

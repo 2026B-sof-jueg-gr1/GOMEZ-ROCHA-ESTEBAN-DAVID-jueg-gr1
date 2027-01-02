@@ -43,10 +43,10 @@
     },
     scene: [
       window.ESCENAS.Boot,
-      window.ESCENAS.Intro,
       window.ESCENAS.Menu,
       window.ESCENAS.Mapa,
       window.GameScene,
+      window.ESCENAS.RoboLuz,
       window.ESCENAS.Config,
       window.ESCENAS.Creditos,
       window.ESCENAS.Transicion,
