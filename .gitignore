@@ -18,3 +18,4 @@ dist/
 # Datos locales de la herramienta de trabajo (no forman parte del proyecto)
 .workbuddy-ai/
 .gitignore
+/docs/referencias/*
