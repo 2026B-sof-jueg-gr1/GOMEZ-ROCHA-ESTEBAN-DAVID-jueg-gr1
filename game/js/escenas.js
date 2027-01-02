@@ -132,30 +132,42 @@
       this.tweens.add({ targets: t3, alpha: { from: 0, to: 1 }, duration: 900, delay: 400 });
       this.tweens.add({ targets: halo, scale: { from: 0.8, to: 1.25 }, alpha: { from: 0.12, to: 0.03 }, duration: 2600, yoyo: true, repeat: -1 });
 
-      // Fragmentos de luz obtenidos
-      const frag = this.add.container(W / 2, 210).setDepth(5);
-      for (let i = 0; i < 2; i++) {
-        const on = i < d.fragments;
-        const s = this.add.star(-21 + i * 42, 0, 5, 6, 13, on ? 0xffd479 : 0x243050)
-          .setStrokeStyle(1.8, on ? 0xfff0c0 : 0x3a4767);
-        if (on) this.tweens.add({ targets: s, angle: 360, duration: 9000, repeat: -1 });
+      // Progreso del recorrido: Nivel 1 (Concierto) + 2 fragmentos de luz
+      const frag = this.add.container(W / 2, 208).setDepth(5);
+      const doneCount = (d.completed.vadim ? 1 : 0) + (d.completed.chulla ? 1 : 0) + (d.completed.jilguerito ? 1 : 0);
+      const badges = [
+        { on: !!d.completed.vadim, col: 0xff8a5c },
+        { on: d.fragments >= 1, col: 0xffd479 },
+        { on: d.fragments >= 2, col: 0x46e6ff }
+      ];
+      badges.forEach((b, i) => {
+        const s = this.add.star(-34 + i * 34, 0, 5, 5.5, 11.5, b.on ? b.col : 0x243050)
+          .setStrokeStyle(1.6, b.on ? 0xfff0c0 : 0x3a4767);
+        if (b.on) this.tweens.add({ targets: s, angle: 360, duration: 9000, repeat: -1 });
         frag.add(s);
-      }
-      frag.add(this.add.text(0, 28, d.fragments + '/2 FRAGMENTOS DE LUZ', {
-        fontFamily: '"Segoe UI", sans-serif', fontSize: '11px', color: '#6f83a5'
+      });
+      frag.add(this.add.text(0, 26, doneCount + '/3 NIVELES  ·  ' + d.fragments + '/2 FRAGMENTOS DE LUZ', {
+        fontFamily: '"Segoe UI", sans-serif', fontSize: '10.5px', color: '#8296b8'
       }).setOrigin(0.5));
 
+      const nextLevel = !d.completed.vadim ? 'vadim' : (!d.completed.chulla ? 'chulla' : (!d.completed.jilguerito ? 'jilguerito' : null));
+      const playAction = () => {
+        if (nextLevel) this.scene.start('Juego', { level: nextLevel });
+        else this.scene.start('Mapa');
+      };
+      const playLabel = nextLevel === 'vadim' ? 'JUGAR · EL CONCIERTO' : (nextLevel ? 'CONTINUAR AVENTURA' : 'JUGAR');
+
       const items = [
-        { label: 'JUGAR', color: 0xf2b33d, act: () => this.scene.start('Mapa') },
+        { label: playLabel, color: 0xf2b33d, act: playAction },
+        { label: 'MAPA DE NIVELES', color: 0x9b7bff, act: () => this.scene.start('Mapa') },
         { label: 'HISTORIA', color: 0x46e6ff, act: () => this.scene.start('Juego', { level: 'vadim', story: true }) },
-        { label: 'NIVELES', color: 0x9b7bff, act: () => this.scene.start('Mapa') },
         { label: 'CONFIGURACIÓN', color: 0x1f9e7a, act: () => this.scene.start('Config') },
         { label: 'CRÉDITOS', color: 0xd62828, act: () => this.scene.start('Creditos') }
       ];
       items.forEach((it, i) => {
         const y = 272 + i * 50;
         const b = UI.button(this, W / 2, y, 290, 46, it.label, {
-          color: it.color, glow: it.color, size: 19,
+          color: it.color, glow: it.color, size: i === 0 ? 17 : 18,
           onClick: it.act
         }).setDepth(6).setAlpha(0);
         b.y = y + 18;
@@ -239,9 +251,9 @@
 
       // recorrido: El Concierto -> Plaza Grande -> Quito Andino
       const nodes = [
-        { x: 142, y: 150, lvl: LEVELS.vadim },
-        { x: 258, y: 306, lvl: LEVELS.chulla },
-        { x: 142, y: 462, lvl: LEVELS.jilguerito }
+        { x: 142, y: 162, lvl: LEVELS.vadim },
+        { x: 258, y: 318, lvl: LEVELS.chulla },
+        { x: 142, y: 474, lvl: LEVELS.jilguerito }
       ];
       nodes.forEach((n, i) => this.makeNode(n.x, n.y, n.lvl, d, i));
 
@@ -365,6 +377,12 @@
       c.add(badge);
 
       // textos
+      const tagTxt = isVad ? 'INICIO · BANDA' : (isJil ? 'CAP. 2 · ANDES' : 'CAP. 1 · 5 FASES');
+      const tag = this.add.text(-w / 2 + 12, -h / 2 + 14, tagTxt, {
+        fontFamily: '"Trebuchet MS", sans-serif', fontSize: '8.5px',
+        color: unlocked ? '#ffe7b0' : '#4a5a7a', backgroundColor: '#050812bb',
+        padding: { x: 4, y: 2 }, fontStyle: 'bold'
+      }).setOrigin(0, 0.5);
       const num = this.add.text(-w / 2 + 12, h / 2 - 44, (index + 1) + '. ' + lvl.name, {
         fontFamily: '"Trebuchet MS", sans-serif', fontSize: '12px', color: unlocked ? '#fff3dc' : '#54658a', fontStyle: 'bold'
       }).setOrigin(0, 0.5);
@@ -377,7 +395,7 @@
         : 'SE DESBLOQUEA AL COMPLETAR EL ' + index, {
         fontFamily: '"Segoe UI", sans-serif', fontSize: '8.5px', color: '#6f83a5'
       }).setOrigin(0, 0.5);
-      c.add([num, song, best]);
+      c.add([tag, num, song, best]);
 
       if (unlocked) {
         const zone = this.add.zone(0, 0, w, h).setInteractive({ useHandCursor: true });
@@ -529,7 +547,7 @@
         ['"Jilguerito" — Yarina', '#e6eefc', 11],
         ['', '#fff', 6],
         ['Diseño, código y arte procedural', '#8fb0d8', 10],
-        ['Escenarios, héroe y efectos dibujados por código\ncon Phaser 3 (sin imágenes externas)', '#e6eefc', 11],
+        ['Escenarios, héroe, banda y fases dibujados por código\ncon Phaser 3 (sin imágenes externas)', '#e6eefc', 11],
         ['', '#fff', 6],
         ['Análisis musical', '#8fb0d8', 10],
         ['Tempo y ataques detectados por flujo espectral\nsobre las grabaciones originales', '#e6eefc', 11],

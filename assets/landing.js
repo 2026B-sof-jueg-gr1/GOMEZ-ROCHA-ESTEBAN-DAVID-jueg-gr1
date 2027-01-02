@@ -12,6 +12,64 @@
   var reduceMotion = window.matchMedia &&
     window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  /* ---------------------- Música de fondo (landing) --------------------- */
+  var bgm = document.getElementById('bg-music');
+  var bgmBtn = document.getElementById('bgm-toggle');
+  if (bgm && bgmBtn) {
+    bgm.volume = 0.42;
+    var bgmLabel = bgmBtn.querySelector('.bgm-label');
+    var bgmIco = bgmBtn.querySelector('.bgm-ico');
+    var userPaused = false;
+
+    var syncBgmUi = function () {
+      var on = !bgm.paused && !bgm.muted;
+      bgmBtn.classList.toggle('is-playing', on);
+      bgmBtn.setAttribute('aria-pressed', String(on));
+      bgmBtn.setAttribute('aria-label', on ? 'Pausar música de fondo' : 'Activar música de fondo');
+      if (bgmIco) bgmIco.textContent = on ? '♫' : '♪';
+      if (bgmLabel) bgmLabel.textContent = on ? 'SONANDO' : 'MÚSICA';
+    };
+
+    var tryPlay = function () {
+      if (userPaused || !bgm.paused) return;
+      var p = bgm.play();
+      if (p && p.then) {
+        p.then(syncBgmUi).catch(function () {
+          // autoplay bloqueado: arranca en el primer gesto del usuario
+          syncBgmUi();
+        });
+      } else {
+        syncBgmUi();
+      }
+    };
+
+    bgmBtn.addEventListener('click', function () {
+      if (bgm.paused) {
+        userPaused = false;
+        bgm.muted = false;
+        tryPlay();
+      } else {
+        userPaused = true;
+        bgm.pause();
+        syncBgmUi();
+      }
+    });
+
+    bgm.addEventListener('play', syncBgmUi);
+    bgm.addEventListener('pause', syncBgmUi);
+
+    // Intento inmediato + respaldo en la primera interacción
+    tryPlay();
+    var onFirstGesture = function (e) {
+      if (e && e.target && e.target.closest && e.target.closest('#bgm-toggle')) return;
+      tryPlay();
+      document.removeEventListener('pointerdown', onFirstGesture);
+      document.removeEventListener('keydown', onFirstGesture);
+    };
+    document.addEventListener('pointerdown', onFirstGesture, { passive: true });
+    document.addEventListener('keydown', onFirstGesture, { passive: true });
+  }
+
   /* ----------------------------- Menú móvil ----------------------------- */
   var toggle = document.querySelector('.menu-toggle');
   var nav = document.getElementById('site-nav');

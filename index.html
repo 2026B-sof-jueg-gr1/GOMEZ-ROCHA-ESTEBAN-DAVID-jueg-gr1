@@ -56,10 +56,15 @@
         <a href="#caracteristicas">Características</a>
         <a href="#clasificacion">Clasificación</a>
         <a href="#muro-de-honor">Muro de Honor</a>
+        <button class="bgm-btn" id="bgm-toggle" type="button" aria-pressed="false" aria-label="Activar música de fondo">
+          <span class="bgm-ico" aria-hidden="true">♪</span>
+          <span class="bgm-label">MÚSICA</span>
+        </button>
         <a class="nav-cta" href="./game/index.html">▶ <span>JUGAR</span></a>
       </nav>
     </div>
   </header>
+  <audio id="bg-music" src="assets/u_98673jp944-ecuador-highlands-341253.mp3" loop preload="auto"></audio>
 
   <main id="contenido">
     <!-- ============================ HERO ============================ -->
@@ -83,8 +88,8 @@
             <a class="btn btn-ghost" href="#sobre">CONOCE EL JUEGO <span aria-hidden="true">↓</span></a>
           </div>
           <ul class="hero-chips" aria-label="Datos rápidos">
-            <li>2 niveles</li>
-            <li>Música ecuatoriana</li>
+            <li>3 niveles</li>
+            <li>Banda en vivo</li>
             <li>Teclado + táctil</li>
             <li>Gratis en el navegador</li>
           </ul>
@@ -336,9 +341,9 @@
           <p class="kicker">01 // SOBRE EL JUEGO</p>
           <h2 id="sobre-title">UNA CIUDAD EN SILENCIO.<br /><em>UN PULSO QUE NO SE RINDE.</em></h2>
           <p class="section-lead">
-            El Último Chulla es un juego de ritmo arcade para el navegador: dos canciones
-            ecuatorianas, cuatro carriles y una ciudad entera que vuelve a encenderse con cada
-            nota acertada.
+            El Último Chulla es un juego de ritmo arcade para el navegador: tres canciones,
+            una banda en vivo, cuatro carriles y una ciudad entera que vuelve a encenderse con
+            cada nota acertada.
           </p>
         </div>
 
@@ -356,27 +361,27 @@
             <span class="card-num">B</span>
             <h3>Historia</h3>
             <p>
-              Cuando los apagones cubren Quito, las calles quedan a oscuras y la ciudad pierde
-              sus colores. Despierta entonces el último Chulla, guardián simbólico de la memoria
-              y del compás, con su tambor y las canciones que aún viven en la ciudad.
+              Todo empieza en un concierto festivo en Quito con banda en vivo, hasta que una
+              sombra desciende y se lleva la luz de la ciudad. El último Chulla toma su tambor
+              y sale a recuperar el resplandor canción a canción.
             </p>
           </article>
           <article class="card">
             <span class="card-num">C</span>
             <h3>Objetivo</h3>
             <p>
-              Recuperar los dos fragmentos de luz: la Plaza Grande y el Quito Andino. Para ganar
-              cada nivel hay que terminar la canción con al menos <b>40 % de precisión</b> y
-              <b>40 % de luz</b>. Completar el primero desbloquea el segundo.
+              Superar el concierto inicial y recuperar los dos fragmentos de luz en Plaza Grande
+              y Quito Andino. Para ganar los capítulos principales hay que terminar con al menos
+              <b>40 % de precisión</b> y <b>40 % de luz</b>.
             </p>
           </article>
           <article class="card">
             <span class="card-num">D</span>
             <h3>Contexto cultural</h3>
             <p>
-              El Centro Histórico, la Basílica, el Panecillo, la Cruz Loma y el chulla de
-              sombrero y bufanda son el paisaje. «El Chulla Quiteño» y «Jilguerito» (Yarina) son
-              la banda sonora. El chakana y el tejido andino acompañan la interfaz.
+              El Centro Histórico, la Basílica, el Panecillo, la Cruz Loma y los músicos de
+              poncho y sombrero son el paisaje. Vadim, «El Chulla Quiteño» y «Jilguerito»
+              (Yarina) marcan el compás junto al chakana y el tejido andino.
             </p>
           </article>
         </div>
@@ -392,8 +397,8 @@
           <div><span>Género</span><b>Ritmo arcade · narrativo</b></div>
           <div><span>Plataforma</span><b>Navegador (HTML5)</b></div>
           <div><span>Motor</span><b>Phaser 3.80.1</b></div>
-          <div><span>Niveles</span><b>2 · Plaza Grande y Quito Andino</b></div>
-          <div><span>Duración</span><b>72 s + 90 s de música</b></div>
+          <div><span>Niveles</span><b>3 · El Concierto, Plaza Grande y Quito Andino</b></div>
+          <div><span>Duración</span><b>20.5 s + 72 s + 90 s de música</b></div>
           <div><span>Modo</span><b>Un jugador</b></div>
           <div><span>Público</span><b>Familiar · ESRB E · PEGI 3</b></div>
         </div>
@@ -433,9 +438,9 @@
             <div class="step-icon lanes-mini" aria-hidden="true"><i>D</i><i>F</i><i>J</i><i>K</i></div>
             <h3>Sigue las notas</h3>
             <p>
-              En computadora pulsa <b>D · F · J · K</b> de izquierda a derecha. En celular o
-              tableta, toca el carril correspondiente. En el nivel 2, las notas sostenidas se
-              mantienen pulsadas hasta el final de su cola.
+              En computadora pulsa <b>D · F · J · K</b> de izquierda a derecha (el inicio arranca
+              solo con <b>D F J</b> y va sumando carriles). En celular o tableta, toca el carril
+              correspondiente; en notas sostenidas, mantén pulsado hasta el final de su cola.
             </p>
           </li>
           <li class="step">
@@ -473,8 +478,8 @@
               </table>
             </div>
             <p class="fine">
-              El nivel <b>Plaza Grande</b> está disponible desde el inicio. Al completarlo se
-              desbloquea <b>Quito Andino</b>. Los récords y ajustes se guardan solo en tu navegador.
+              El recorrido comienza en <b>El Concierto</b>, desbloquea <b>Plaza Grande</b> y
+              culmina en <b>Quito Andino</b>. Los récords y ajustes se guardan solo en tu navegador.
             </p>
           </div>
 
@@ -514,18 +519,18 @@
             <span class="feat-ico" aria-hidden="true">♫</span>
             <h3>Ritmo medido del audio real</h3>
             <p>
-              Los patrones se generaron analizando las grabaciones: <b>134.2 BPM</b> en «El Chulla
-              Quiteño» y <b>110 BPM</b> en «Jilguerito». Cada nota se ancla al golpe de batería
-              más cercano (bombo, caja o hi-hat).
+              Los patrones se generaron analizando las grabaciones: <b>75 BPM</b> en el bajo de
+              Vadim, <b>134.2 BPM</b> en «El Chulla Quiteño» y <b>110 BPM</b> en «Jilguerito».
+              Cada nota se ancla a golpes reales de bajo o batería.
             </p>
           </article>
           <article class="feat">
             <span class="feat-ico" aria-hidden="true">▦</span>
-            <h3>Dos niveles, dos paisajes</h3>
+            <h3>Tres niveles, ritmo progresivo</h3>
             <p>
-              <b>Plaza Grande</b> — «El Chulla Quiteño» (72 s, 139 notas) y <b>Quito Andino</b> —
-              «Jilguerito» (90 s, 120 notas, 21 de ellas sostenidas). Cada uno con su propio
-              escenario, paleta y dificultad.
+              <b>El Concierto</b> (20.5 s, versión fácil con banda en vivo), <b>Plaza Grande</b>
+              (72 s en 5 fases con faroles-llave y curva de flujo) y <b>Quito Andino</b>
+              (90 s, 120 notas y 21 sostenidas).
             </p>
           </article>
           <article class="feat">
@@ -689,10 +694,20 @@
           </article>
 
           <article class="honor-card">
+            <h3>«Vadim» · Atlas Ecuador &amp; fondo landing</h3>
+            <dl>
+              <div><dt>Archivos</dt><dd><code>vadim-makes-sound-atlas-ecuador.mp3</code>, stem de bajo y <code>u_98673jp944-ecuador-highlands-341253.mp3</code></dd></div>
+              <div><dt>Autor</dt><dd>Atribución de pista en archivo; derechos <b>pendientes de verificar</b></dd></div>
+              <div><dt>Licencia</dt><dd><span class="tag warn">Pendiente de verificar</span></dd></div>
+              <div><dt>Uso</dt><dd>Nivel 1 (El Concierto) y música ambiental de la página principal.</dd></div>
+            </dl>
+          </article>
+
+          <article class="honor-card">
             <h3>Arte procedural y escenarios</h3>
             <dl>
               <div><dt>Autor</dt><dd>Equipo del proyecto</dd></div>
-              <div><dt>Fuente</dt><dd>Creación propia en código: <code>arte.js</code>, <code>heroe.js</code>, <code>paisaje.js</code>, <code>escenas.js</code>. Sin imágenes externas.</dd></div>
+              <div><dt>Fuente</dt><dd>Creación propia en código: <code>arte.js</code>, <code>heroe.js</code>, <code>banda.js</code>, <code>paisaje.js</code>, <code>fases.js</code>, <code>escenas.js</code>. Sin imágenes externas.</dd></div>
               <div><dt>Licencia</dt><dd><span class="tag warn">Pendiente de definir</span></dd></div>
               <div><dt>Nota</dt><dd>El repositorio aún no incluye archivo <code>LICENSE</code>.</dd></div>
             </dl>
