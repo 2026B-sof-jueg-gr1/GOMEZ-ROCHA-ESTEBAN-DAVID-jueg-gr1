@@ -14,8 +14,8 @@
     vadim: {
       id: 'vadim', name: 'EL CONCIERTO', song: 'Vadim · Atlas Ecuador',
       sub: 'Quito · Noche de música', file: 'audio/vadim-makes-sound-atlas-ecuador.mp3',
-      length: 15, color: 0xff8a5c, accent: 0xff5fa2,
-      startAt: 3.0, playEnd: 15.0, cinematic: true,
+      length: 20, color: 0xff8a5c, accent: 0xff5fa2,
+      startAt: 2.4, playEnd: 20.5, cinematic: true,
       winScale: 1.3, lightRef: 80,
       intro: 'Quito celebra con música.\nÚnete al compás de la banda.'
     },
@@ -840,6 +840,15 @@
       const skip = UI.chip(this, W - 48, 26, 'SALTAR ▸', () => this.goNext(), { w: 78, h: 26, size: 11 });
       skip.g.setDepth(20); skip.t.setDepth(21); skip.z.setDepth(22);
 
+      // Mantiene la pista de Vadim reproduciéndose mientras aparece el Chulla y el texto
+      if (window.AudioSys._track && window.AudioSys._track.el) {
+        window.AudioSys._track.el.loop = true;
+      } else {
+        const tr = window.AudioSys.play(LEVELS.vadim.file, { startAt: 22.9, fadeIn: 300 });
+        if (tr && tr.el) tr.el.loop = true;
+      }
+      this.events.once('shutdown', () => window.AudioSys.stop(0));
+
       this.runSequence();
 
       this.input.keyboard.on('keydown-SPACE', () => { if (this.readyForAction) this.goNext(); });
@@ -984,6 +993,7 @@
     goNext() {
       if (this.done) return;
       this.done = true;
+      window.AudioSys.stop(380);
       this.cameras.main.fadeOut(400, 0, 0, 0);
       this.cameras.main.once('camerafadeoutcomplete', () => {
         if (this.fromStory) this.scene.start('Mapa');
@@ -994,6 +1004,7 @@
     goMap() {
       if (this.done) return;
       this.done = true;
+      window.AudioSys.stop(320);
       this.cameras.main.fadeOut(350, 0, 0, 0);
       this.cameras.main.once('camerafadeoutcomplete', () => this.scene.start('Mapa'));
     }

@@ -94,6 +94,7 @@
       this._holdActive = [null, null, null, null];
       this._dIdx = 0;               // siguiente golpe de batería por reaccionar
       this._bIdx = 0;               // siguiente golpe de bajo (nivel 1: Vadim)
+      this._keepMusic = false;
       this.banda = null;
       this.phases = window.Fases ? window.Fases.tabla(this.levelId) : [];
       this.gateDefs = window.Fases ? window.Fases.llaves(this.levelId) : [];
@@ -560,12 +561,10 @@
     /* ------------------------------ música ---------------------------- */
     startMusic() {
       const t0 = this.pattern.startAt || (this.cfg && this.cfg.startAt) || 0;
-      const endAt = this.pattern.playEnd ? t0 + this.pattern.playEnd : undefined;
       this.track = window.AudioSys.play(this.cfg.file, {
         startAt: t0,
-        endAt: endAt,
         fadeIn: 300,
-        onEnd: () => this.finish(),
+        onEnd: () => { if (!this.isVadim) this.finish(); },
         onBlocked: () => {
           // autoplay bloqueado: pedimos un toque y reintentamos
           this.blockedHint = this.add.text(W / 2, 300, 'Toca la pantalla para empezar', {
@@ -1561,7 +1560,15 @@
       this.ended = true;
       if (this.baseZoom) this.cameras.main.zoomTo(this.baseZoom, 500, 'Sine.easeOut', true);
       this.songTime = Math.min(this.songTime, this.pattern.duration);
-      window.AudioSys.stop(700);
+      // En El Concierto (Vadim) la pista sigue reproduciéndose en RoboLuz hasta el salto de nivel
+      if (this.isVadim) {
+        this._keepMusic = true;
+        if (window.AudioSys._track && window.AudioSys._track.el) {
+          window.AudioSys._track.el.loop = true;
+        }
+      } else {
+        window.AudioSys.stop(700);
+      }
 
       // apaga efectos de juego
       this.brasas.stop();
@@ -1804,7 +1811,7 @@
     }
 
     cleanup() {
-      window.AudioSys.stop(0);
+      if (!this._keepMusic) window.AudioSys.stop(0);
       this.game.events.off(Phaser.Core.Events.BLUR, this._onBlur);
       if (this.heroe) { this.heroe.destroy(); this.heroe = null; }
       if (this.banda) { this.banda.destroy(); this.banda = null; }

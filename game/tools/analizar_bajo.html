@@ -91,29 +91,29 @@
    *  Fases (una novedad a la vez): A carriles D/F · B suma J · C enganche:
    *  mas densidad y 2 notas sostenidas indulgentes.
    * ------------------------------------------------------------------ */
-  const START = 3.0, PLAY = 15.0, UNIT = 0.8;
+  const START = 2.4, PLAY = 20.5, UNIT = 0.8;
   const FASES = [
-    { a: 0,  b: 5,  minS: 1.0, gap: 0.45, lanes: [0, 1] },
-    { a: 5,  b: 10, minS: 0.6, gap: 0.38, lanes: [0, 1, 2, 1] },
-    { a: 10, b: 15, minS: 0.5, gap: 0.38, lanes: [0, 1, 2, 1, 0, 2] }
+    { a: 0,    b: 6.5,  minS: 1.0,  gap: 0.48, lanes: [0, 1] },
+    { a: 6.5,  b: 13.5, minS: 0.65, gap: 0.40, lanes: [0, 1, 2, 1] },
+    { a: 13.5, b: 20.5, minS: 0.55, gap: 0.38, lanes: [0, 1, 2, 1, 0, 2] }
   ];
   const faseDe = t => FASES.find(f => t >= f.a && t < f.b) || FASES[FASES.length - 1];
   const sel = [];
   onsets.forEach(o => {
     const t = +(o.h - START).toFixed(3);
-    if (t < 1.0 || t >= PLAY - 0.6) return;
+    if (t < 1.2 || t >= PLAY - 0.6) return;
     const f = faseDe(t);
     if (o.s < f.minS) return;
     const last = sel[sel.length - 1];
     if (last && t - last.t < f.gap) { if (o.s > last.s) sel[sel.length - 1] = { t, s: o.s }; }
     else sel.push({ t, s: o.s });
   });
-  // dos notas sostenidas (el "enganche"): las mas fuertes de la fase C con >= 0.85 s de aire hasta la siguiente
+  // tres notas sostenidas (el "enganche"): las mas fuertes de la fase C con >= 0.7 s de aire
   const holds = new Set();
   sel.map((n, i) => ({ n, i, gap: (sel[i + 1] ? sel[i + 1].t : PLAY) - n.t }))
-    .filter(x => x.n.t >= 10 && x.gap >= 0.7)
+    .filter(x => x.n.t >= 13.5 && x.gap >= 0.7)
     .sort((p, r) => r.n.s - p.n.s)
-    .forEach(x => { if (holds.size < 2 && !holds.has(x.i - 1) && !holds.has(x.i + 1)) holds.add(x.i); });
+    .forEach(x => { if (holds.size < 3 && !holds.has(x.i - 1) && !holds.has(x.i + 1)) holds.add(x.i); });
   const cuenta = {};
   const notas = sel.map((n, i) => {
     const f = faseDe(n.t), k = FASES.indexOf(f);
